@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como disparar uma campanha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F7F5;
+    --ink:#16202B;
+    --ink-soft:#4A5563;
+    --navy:#123A5C;
+    --ochre:#C77D2E;
+    --green:#2D9E6B;
+    --orange:#FF6800;
+    --amber-bg:#FEF3C7;
+    --amber-ink:#92400E;
+    --blue-bg:#EFF6FF;
+    --blue-ink:#1D4ED8;
+    --red-bg:#FEE2E2;
+    --red-ink:#B91C1C;
+    --line:#D8DCE3;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;line-height:1.6;font-size:15px;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;color:var(--navy);}
+  .mono{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.01em;}
+  a{color:var(--navy);}
+
+  .progress-bar{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 8vw;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;row-gap:8px;font-size:12.5px;color:var(--ink-soft);}
+  .progress-bar .dot{width:6px;height:6px;border-radius:50%;background:var(--navy);flex-shrink:0;}
+  .pb-title{display:flex;align-items:center;gap:10px;}
+  .pb-back{text-decoration:none;color:var(--ink-soft);font-size:12.5px;border:1px solid var(--line);border-radius:20px;padding:4px 12px;background:#fff;}
+  .pb-back:hover{border-color:var(--navy);color:var(--navy);}
+
+  .hero{position:relative;padding:64px 8vw 40px;background-image:radial-gradient(circle, #DDE1E8 1.5px, transparent 1.5px);background-size:26px 26px;border-bottom:1px solid var(--line);}
+  .hero-inner{max-width:920px;margin:0 auto;}
+  .hero-kicker{font-size:14px;color:var(--ink-soft);margin-bottom:16px;}
+  .hero h1{font-size:36px;font-weight:700;line-height:1.18;max-width:20ch;}
+  .hero p.lead{font-size:16.5px;color:var(--ink-soft);max-width:60ch;margin-top:18px;}
+
+  /* seletor de tipo */
+  .type-select{max-width:920px;margin:36px auto 0;padding:0 8vw;}
+  .type-tabs{display:flex;gap:10px;flex-wrap:wrap;}
+  .type-tab{flex:1;min-width:240px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:16px 18px;cursor:pointer;transition:border-color .15s,box-shadow .15s;font-family:'Inter',sans-serif;}
+  .type-tab:hover{border-color:var(--navy);}
+  .type-tab.active{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy);background:#F7FAFC;}
+  .type-tab .tt-label{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15.5px;color:var(--navy);}
+  .type-tab .tt-badge{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+  .type-tab.active .tt-badge{background:var(--ochre);}
+  .type-tab .tt-desc{font-size:12.5px;color:var(--ink-soft);margin-top:5px;line-height:1.45;}
+
+  .type-panel{display:none;}
+  .type-panel.active{display:block;}
+
+  .panorama{max-width:920px;margin:40px auto 0;padding:0 8vw;}
+  .panorama h2{font-size:21px;margin-bottom:8px;}
+  .panorama p.sub{color:var(--ink-soft);font-size:14.5px;margin:0 0 24px;max-width:60ch;}
+  .phase-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  @media (max-width:700px){.phase-row{grid-template-columns:1fr;}}
+  .phase{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:16px 14px;display:block;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s;}
+  .phase:hover{border-color:var(--navy);box-shadow:0 4px 14px rgba(18,58,92,.10);transform:translateY(-1px);}
+  .phase .pnum{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;margin-bottom:10px;}
+  .phase .ptitle{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;}
+  .phase .pdesc{font-size:12.5px;color:var(--ink-soft);line-height:1.45;}
+
+  .trail{max-width:920px;margin:56px auto 0;padding:0 8vw 40px;position:relative;}
+  .trail-line{position:absolute;left:calc(8vw + 21px);top:8px;bottom:24px;width:2px;background:repeating-linear-gradient(to bottom, var(--navy) 0 6px, transparent 6px 12px);}
+  .stop{position:relative;padding-left:64px;margin-bottom:50px;scroll-margin-top:72px;}
+  .stop:last-child{margin-bottom:0;}
+  .stop-marker{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;border:4px solid var(--paper);box-shadow:0 0 0 1px var(--navy);z-index:1;}
+  .stop-marker.risco{background:var(--red-ink);}
+  .stop-eyebrow{font-size:11.5px;color:var(--ink-soft);margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+  .tag-risco{font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:600;color:#fff;background:var(--red-ink);border-radius:10px;padding:1px 7px;}
+  .stop-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px 24px;}
+  .stop-card h3{font-size:19px;margin-bottom:12px;}
+  .stop-card p{font-size:14.5px;color:var(--ink-soft);margin:0 0 12px;}
+  .stop-card p:last-child{margin-bottom:0;}
+  .stop-card ol,.stop-card ul{margin:0 0 14px;padding-left:20px;}
+  .stop-card li{font-size:14.5px;color:var(--ink);margin-bottom:8px;line-height:1.5;}
+  .stop-card li:last-child{margin-bottom:0;}
+  .stop-card li b{color:var(--navy);}
+  .stop-card h4{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--ink);margin:16px 0 8px;}
+
+  .callout{display:flex;gap:10px;border-radius:8px;padding:12px 14px;font-size:13.5px;margin-top:14px;}
+  .callout b{font-weight:600;}
+  .callout.alert{background:var(--amber-bg);color:var(--amber-ink);border:1px solid #F3E0B0;}
+  .callout.info{background:var(--blue-bg);color:var(--blue-ink);border:1px solid #C7DDFB;}
+  .callout.danger{background:var(--red-bg);color:var(--red-ink);border:1px solid #F5B8B8;}
+  .callout .ctag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;flex-shrink:0;padding-top:1.5px;}
+
+  .mono-block{font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:#EEF0F3;border-radius:6px;padding:2px 7px;}
+
+  .mini-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 14px;}
+  .mini-table th,.mini-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);}
+  .mini-table th{color:var(--ink-soft);font-weight:600;font-size:12px;text-transform:none;}
+  .mini-table td{color:var(--ink);vertical-align:top;}
+
+  .shot-img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:14px;display:block;cursor:zoom-in;transition:box-shadow .15s;}
+  .shot-img:hover{box-shadow:0 6px 20px rgba(18,58,92,.14);}
+  .shot-cap{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+
+  .checkpoint{max-width:920px;margin:8px auto 40px;padding:0 8vw;}
+  .checkpoint-card{background:var(--navy);color:#fff;border-radius:14px;padding:34px 34px 30px;}
+  .checkpoint-card h2{color:#fff;font-size:22px;margin-bottom:6px;}
+  .checkpoint-card p.sub{color:#C7D6E3;font-size:14px;margin:0 0 22px;}
+  .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;}
+  @media (max-width:700px){.check-grid{grid-template-columns:1fr;}}
+  .check-item{display:flex;gap:10px;font-size:13.5px;color:#EAF0F6;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12);text-decoration:none;align-items:baseline;transition:color .15s;}
+  .check-item:hover{color:#fff;}
+  .check-item .num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ochre);flex-shrink:0;width:18px;}
+  .check-item .go{margin-left:auto;padding-left:10px;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#8FA8BF;white-space:nowrap;}
+  .check-item:hover .go{color:var(--ochre);}
+
+  .empty-state{max-width:920px;margin:56px auto 0;padding:0 8vw 40px;}
+  .empty-card{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:44px 30px;text-align:center;}
+  .empty-card .ei{font-size:30px;opacity:.4;margin-bottom:14px;}
+  .empty-card h3{font-size:18px;margin-bottom:8px;}
+  .empty-card p{font-size:13.5px;color:var(--ink-soft);max-width:46ch;margin:0 auto;}
+
+  footer{text-align:center;font-size:12.5px;color:var(--ink-soft);padding:0 0 60px;}
+
+  .lightbox{position:fixed;inset:0;z-index:100;background:rgba(10,18,28,.86);display:none;align-items:center;justify-content:center;padding:3vh 3vw;cursor:zoom-out;}
+  .lightbox.open{display:flex;animation:fade .15s ease-out;}
+  .lightbox img{max-width:94vw;max-height:94vh;width:auto;height:auto;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#fff;}
+  .lightbox-close{position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1;cursor:pointer;}
+  .lightbox-close:hover{background:rgba(255,255,255,.26);}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  body.no-scroll{overflow:hidden;}
+
+  @media (max-width:600px){
+    .progress-bar{padding:8px 16px;}
+    .stop,.checkpoint{scroll-margin-top:60px;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="progress-bar">
+    <div class="pb-title"><div class="dot"></div> Guia de Disparo</div>
+    <a class="pb-back" href="tutorial_automatizador_ofertas.html">← Voltar pro Automatizador de Ofertas</a>
+  </div>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-kicker">Disparo de campanhas · guia completo</div>
+      <h1>Como disparar uma campanha no Marketing Cloud</h1>
+      <p class="lead">Criar o email é uma etapa. Disparar é outra: é aqui que a campanha sai pra base de verdade, com as exclusões certas e sem volta depois de enviado. Este guia cobre os dois tipos de disparo que existem.</p>
+    </div>
+  </section>
+
+  <section class="type-select">
+    <div class="type-tabs">
+      <button class="type-tab active" data-type="ofertas" onclick="mudarTipo('ofertas')">
+        <span class="tt-label"><span class="tt-badge">1</span>Disparos de ofertas</span>
+        <span class="tt-desc">O fluxo que sai do Automatizador de Ofertas — Super Sexta, Sabadão, Ofertas Arrasadoras e afins. Guia completo abaixo.</span>
+      </button>
+      <button class="type-tab" data-type="pontuais" onclick="mudarTipo('pontuais')">
+        <span class="tt-label"><span class="tt-badge">2</span>Disparos pontuais</span>
+        <span class="tt-desc">Campanhas fora do fluxo de ofertas — institucionais, avulsas, sob demanda. Guia ainda em construção.</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ TIPO: OFERTAS ═══════════════════ -->
+  <div class="type-panel active" id="panel-ofertas">
+
+    <section class="panorama">
+      <h2>O caminho do disparo de ofertas</h2>
+      <p class="sub">Sete paradas, do email já criado no Content Builder até a confirmação de que o disparo saiu.</p>
+      <div class="phase-row">
+        <a class="phase" href="#d-parada-1"><div class="pnum">1–2</div><div class="ptitle">Abrir o envio</div><div class="pdesc">Localizar o email e manter as propriedades padrão.</div></a>
+        <a class="phase" href="#d-parada-3"><div class="pnum">3–5</div><div class="ptitle">Definir a audiência</div><div class="pdesc">As duas exclusões fixas e a base certa do estado.</div></a>
+        <a class="phase" href="#d-parada-6"><div class="pnum">6–7</div><div class="ptitle">Conferir e enviar</div><div class="pdesc">Checagem final, disparo e confirmação.</div></a>
+      </div>
+    </section>
+
+    <section class="trail">
+      <div class="trail-line"></div>
+
+      <!-- D-STOP 1 -->
+      <div class="stop" id="d-parada-1">
+        <div class="stop-marker">1</div>
+        <div class="stop-eyebrow">Abrir o envio</div>
+        <div class="stop-card">
+          <h3>Localizar o email e iniciar o envio</h3>
+          <ol>
+            <li>No Email Studio, dentro do <b>Content Builder</b>, localize a pasta e o arquivo do email já criado pelo Automatizador</li>
+            <li>Clique na setinha ao lado do arquivo</li>
+            <li>Escolha <b>Send</b> no menu</li>
+          </ol>
+          <img class="shot-img" src="imgs/d01-localizar-send.png" alt="Menu de contexto do Content Builder com a opção Send em destaque">
+          <div class="shot-cap">Menu de contexto do arquivo, com Send em destaque.</div>
+        </div>
+      </div>
+
+      <!-- D-STOP 2 -->
+      <div class="stop" id="d-parada-2">
+        <div class="stop-marker">2</div>
+        <div class="stop-eyebrow">Abrir o envio</div>
+        <div class="stop-card">
+          <h3>Manter as propriedades padrão</h3>
+          <p>A tela de <b>Define Properties</b> já vem com o assunto, preheader, from name e delivery profile preenchidos pelo próprio email. Não precisa mexer em nada aqui.</p>
+          <ol>
+            <li>Confira rapidamente se o assunto e o preheader batem com a campanha</li>
+            <li>Clique em <b>Next</b></li>
+          </ol>
+          <div class="callout info"><span class="ctag">dica</span><span>Se algo estiver errado no assunto ou preheader, o ajuste é lá no Automatizador de Ofertas, não aqui. Volte, corrija e recrie o email antes de continuar o disparo.</span></div>
+          <img class="shot-img" src="imgs/d02-define-properties.png" alt="Tela Define Properties com assunto, preheader e perfis de envio preenchidos">
+          <div class="shot-cap">Define Properties com os valores padrão já preenchidos pelo email.</div>
+        </div>
+      </div>
+
+      <!-- D-STOP 3 -->
+      <div class="stop" id="d-parada-3">
+        <div class="stop-marker risco">3</div>
+        <div class="stop-eyebrow">Definir a audiência <span class="tag-risco">sempre conferir</span></div>
+        <div class="stop-card">
+          <h3>As duas bases que sempre são excluídas</h3>
+          <p>Em <b>Select Audience</b>, antes de escolher quem recebe, é preciso excluir duas bases fixas. Elas não mudam de campanha para campanha.</p>
+          <table class="mini-table">
+            <tr><th>Base</th><th>Onde encontrar</th><th>O que é</th></tr>
+            <tr><td class="mono-block">base_unica_GCU_v2</td><td>Data Extensions → Bases</td><td>Grupo controle</td></tr>
+            <tr><td class="mono-block">ATC_SYS_HARD_BOUNCE_14D</td><td>Shared Data Extensions → Customer 360 Segments → CDP_SYS_HARD_BOUNCE_14D</td><td>Base de hard bounces</td></tr>
+          </table>
+          <div class="callout danger"><span class="ctag">sempre</span><span>Essas duas exclusões não são opcionais. Disparar sem elas manda email pro grupo controle (que existe justamente pra não receber) e pra contatos com hard bounce recente.</span></div>
+          <img class="shot-img" src="imgs/d03-excluir-base-unica-gcu.png" alt="Painel de audiência mostrando a pasta Bases com base_unica_GCU_v2 na lista">
+          <div class="shot-cap">Localizando base_unica_GCU_v2 em Data Extensions → Bases.</div>
+          <img class="shot-img" src="imgs/d04-excluir-hard-bounce.png" alt="Painel de audiência com as duas bases já em Excluded and Suppressed">
+          <div class="shot-cap">As duas bases já em "Excluded and Suppressed (2)", depois de arrastadas.</div>
+        </div>
+      </div>
+
+      <!-- D-STOP 4 -->
+      <div class="stop" id="d-parada-4">
+        <div class="stop-marker">4</div>
+        <div class="stop-eyebrow">Definir a audiência</div>
+        <div class="stop-card">
+          <h3>Escolher a base de disparo do estado</h3>
+          <p>A base de envio de uma oferta é sempre a base pública daquele estado. Elas começam com <span class="mono-block">atc_contatos_</span>, em letra minúscula, o que facilita achar na lista.</p>
+          <ol>
+            <li>Busque pelo prefixo <span class="mono-block">atc_contatos_</span> mais a sigla do estado, por exemplo <span class="mono-block">atc_contatos_sp</span></li>
+            <li>Arraste pra área <b>Targeted</b></li>
+          </ol>
+          <div class="callout alert"><span class="ctag">atenção</span><span>Se aparecer mais de uma base pro mesmo estado, use a mais atualizada ou a de maior população — normalmente as duas coincidem.</span></div>
+          <img class="shot-img" src="imgs/d05-base-por-estado.png" alt="Base atc_contatos_sp selecionada como Targeted, com as duas exclusões mantidas">
+          <div class="shot-cap">atc_contatos_sp como base de disparo (exemplo de SP), com as duas exclusões da parada 3 mantidas.</div>
+        </div>
+      </div>
+
+      <!-- D-STOP 5 -->
+      <div class="stop" id="d-parada-5">
+        <div class="stop-marker">5</div>
+        <div class="stop-eyebrow">Definir a audiência</div>
+        <div class="stop-card">
+          <h3>Configurar o envio: imediato ou agendado</h3>
+          <p>Em <b>Configure Delivery</b>, a opção padrão é <b>Send Immediately</b>, porque o disparo só acontece depois que os preços já foram revisados (parada 14 do guia do Automatizador) — não costuma sobrar motivo pra esperar.</p>
+          <ol>
+            <li>Deixe <b>Send Immediately</b> marcado na maioria dos casos</li>
+            <li>Se precisar agendar, marque <b>Schedule</b> e escolha data e horário</li>
+          </ol>
+          <div class="callout info"><span class="ctag">dica</span><span>Track Clicks e Multipart MIME já vêm marcados por padrão. Não precisa mexer nessa parte.</span></div>
+          <img class="shot-img" src="imgs/d06-configurar-envio.png" alt="Tela Configure Delivery com Send Immediately selecionado">
+          <div class="shot-cap">Send Timing com Send Immediately selecionado, o padrão do fluxo de ofertas.</div>
+        </div>
+      </div>
+
+      <!-- D-STOP 6 -->
+      <div class="stop" id="d-parada-6">
+        <div class="stop-marker risco">6</div>
+        <div class="stop-eyebrow">Conferir e enviar <span class="tag-risco">sem volta depois</span></div>
+        <div class="stop-card">
+          <h3>Última conferência antes de enviar</h3>
+          <p>Em <b>Review and Send</b>, essa é a última chance de pegar um erro antes do email sair de verdade.</p>
+          <ol>
+            <li>Confira se o <b>nome do email bate com o estado</b> — os dois precisam terminar com a mesma sigla, por exemplo <span class="mono-block">superfimdemes_2809_sp</span> com a base <span class="mono-block">atc_contatos_sp</span></li>
+            <li>Confira se as <b>duas bases de exclusão</b> da parada 3 aparecem em Excluded Audience</li>
+            <li>Marque a caixinha <b>"This information is correct and this email is ready to send"</b></li>
+            <li>Clique em <b>Send</b></li>
+          </ol>
+          <div class="callout danger"><span class="ctag">sem volta</span><span>Depois de clicar em Send não tem como desfazer um disparo imediato. Se algo estiver errado — nome de email não batendo com o estado, exclusão faltando — volte e corrija antes desse clique, não depois.</span></div>
+          <img class="shot-img" src="imgs/d07-review-and-send.png" alt="Tela Review and Send com o checkbox marcado e o botão Send em destaque">
+          <div class="shot-cap">Review and Send: audiência, exclusões e preview conferidos, checkbox marcado, pronto pra clicar em Send.</div>
+        </div>
+      </div>
+
+      <!-- D-STOP 7 -->
+      <div class="stop" id="d-parada-7">
+        <div class="stop-marker">7</div>
+        <div class="stop-eyebrow">Conferir e enviar</div>
+        <div class="stop-card">
+          <h3>Confirmar que o disparo saiu certo</h3>
+          <p>Se precisar confirmar se o email foi agendado ou já disparou:</p>
+          <ol>
+            <li>Vá em <b>Tracking → Sends</b></li>
+            <li>Localize o email pelo nome</li>
+            <li>Confira o <b>Status</b>: <span class="mono-block">Scheduled</span> (aguardando o horário) ou <span class="mono-block">Complete</span> (já disparado)</li>
+          </ol>
+          <div class="callout info"><span class="ctag">dica</span><span>É aqui também que dá pra acompanhar Emails Sent, Unique Opens e Unique Clicks assim que os números começarem a entrar.</span></div>
+          <img class="shot-img" src="imgs/d08-tracking-sends.png" alt="Tela Tracking > Sends mostrando um email com status Scheduled">
+          <div class="shot-cap">Tracking → Sends, com o email listado e o status visível na coluna Status.</div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="checkpoint" id="d-checklist">
+      <div class="checkpoint-card">
+        <h2>Checklist rápido do disparo de ofertas</h2>
+        <p class="sub">Use antes de clicar em Send, toda campanha.</p>
+        <div class="check-grid">
+          <a class="check-item" href="#d-parada-1"><span class="num">01</span>Localizar o email certo no Content Builder e clicar em Send<span class="go">parada 1 →</span></a>
+          <a class="check-item" href="#d-parada-2"><span class="num">02</span>Manter as propriedades padrão e seguir<span class="go">parada 2 →</span></a>
+          <a class="check-item" href="#d-parada-3"><span class="num">03</span>Excluir base_unica_GCU_v2 (grupo controle)<span class="go">parada 3 →</span></a>
+          <a class="check-item" href="#d-parada-3"><span class="num">04</span>Excluir ATC_SYS_HARD_BOUNCE_14D (hard bounces)<span class="go">parada 3 →</span></a>
+          <a class="check-item" href="#d-parada-4"><span class="num">05</span>Selecionar a base atc_contatos_ do estado certo<span class="go">parada 4 →</span></a>
+          <a class="check-item" href="#d-parada-5"><span class="num">06</span>Manter Send Immediately, ou agendar se necessário<span class="go">parada 5 →</span></a>
+          <a class="check-item" href="#d-parada-6"><span class="num">07</span>Conferir nome do email x estado da base (mesma sigla)<span class="go">parada 6 →</span></a>
+          <a class="check-item" href="#d-parada-6"><span class="num">08</span>Conferir as duas exclusões antes de marcar a caixinha<span class="go">parada 6 →</span></a>
+          <a class="check-item" href="#d-parada-7"><span class="num">09</span>Confirmar o status em Tracking → Sends<span class="go">parada 7 →</span></a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ═══════════════════ TIPO: PONTUAIS ═══════════════════ -->
+  <div class="type-panel" id="panel-pontuais">
+    <section class="empty-state">
+      <div class="empty-card">
+        <div class="ei">🚧</div>
+        <h3>Guia de disparos pontuais em construção</h3>
+        <p>Essa seção vai cobrir campanhas fora do fluxo de ofertas — institucionais, avulsas, sob demanda. Assim que o passo a passo for descrito, ele entra aqui no mesmo formato do guia de ofertas.</p>
+      </div>
+    </section>
+  </div>
+
+  <footer>Dúvidas que este guia não cobre? Volte para quem construiu a ferramenta com você.</footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+    <button class="lightbox-close" type="button" aria-label="Fechar">×</button>
+    <img alt="">
+  </div>
+
+<script>
+  // troca entre os tipos de disparo
+  function mudarTipo(tipo){
+    document.querySelectorAll('.type-tab').forEach(function(btn){
+      btn.classList.toggle('active', btn.dataset.type === tipo);
+    });
+    document.querySelectorAll('.type-panel').forEach(function(panel){
+      panel.classList.toggle('active', panel.id === 'panel-' + tipo);
+    });
+    window.scrollTo({top: document.querySelector('.type-select').offsetTop - 80, behavior:'smooth'});
+  }
+
+  // modal das imagens
+  (function(){
+    var lb=document.getElementById('lightbox'), lbImg=lb.querySelector('img');
+    function openLb(src){lbImg.src=src;lb.classList.add('open');document.body.classList.add('no-scroll');}
+    function closeLb(){lb.classList.remove('open');document.body.classList.remove('no-scroll');lbImg.removeAttribute('src');}
+    document.querySelectorAll('.shot-img').forEach(function(img){
+      img.addEventListener('click',function(){openLb(img.src);});
+    });
+    lb.addEventListener('click',closeLb);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('open'))closeLb();});
+  })();
+</script>
+
+</body>
+</html>
