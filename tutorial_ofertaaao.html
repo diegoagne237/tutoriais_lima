@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como usar o Gerador OFERTÃÃÃO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F7F5;
+    --ink:#16202B;
+    --ink-soft:#4A5563;
+    --navy:#123A5C;
+    --ochre:#C77D2E;
+    --green:#2D9E6B;
+    --orange:#FF6800;
+    --amber-bg:#FEF3C7;
+    --amber-ink:#92400E;
+    --blue-bg:#EFF6FF;
+    --blue-ink:#1D4ED8;
+    --red-bg:#FEE2E2;
+    --red-ink:#B91C1C;
+    --line:#D8DCE3;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;line-height:1.6;font-size:15px;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;color:var(--navy);}
+  .mono{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.01em;}
+  a{color:var(--navy);}
+
+  .progress-bar{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 8vw;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-soft);}
+  .progress-bar .dot{width:6px;height:6px;border-radius:50%;background:var(--navy);flex-shrink:0;}
+
+  .hero{position:relative;padding:64px 8vw 56px;background-image:radial-gradient(circle, #DDE1E8 1.5px, transparent 1.5px);background-size:26px 26px;border-bottom:1px solid var(--line);}
+  .hero-inner{max-width:920px;margin:0 auto;}
+  .hero-kicker{font-size:14px;color:var(--ink-soft);margin-bottom:16px;}
+  .hero h1{font-size:36px;font-weight:700;line-height:1.18;max-width:20ch;}
+  .hero p.lead{font-size:16.5px;color:var(--ink-soft);max-width:58ch;margin-top:18px;}
+
+  .trail-preview{margin-top:40px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 30px 22px;box-shadow:0 1px 2px rgba(18,58,92,.06);}
+  .trail-preview-label{font-size:12px;color:var(--ink-soft);margin-bottom:14px;}
+  svg.previewsvg{width:100%;height:auto;display:block;}
+
+  .panorama{max-width:920px;margin:56px auto 0;padding:0 8vw;}
+  .panorama h2{font-size:21px;margin-bottom:8px;}
+  .panorama p.sub{color:var(--ink-soft);font-size:14.5px;margin:0 0 24px;max-width:60ch;}
+  .phase-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+  @media (max-width:900px){.phase-row{grid-template-columns:1fr 1fr 1fr;}}
+  @media (max-width:560px){.phase-row{grid-template-columns:1fr 1fr;}}
+  .phase{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:16px 14px;}
+  .phase .pnum{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;margin-bottom:10px;}
+  .phase .ptitle{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;}
+  .phase .pdesc{font-size:12.5px;color:var(--ink-soft);line-height:1.45;}
+
+  .trail{max-width:920px;margin:64px auto 0;padding:0 8vw 40px;position:relative;}
+  .trail-line{position:absolute;left:calc(8vw + 21px);top:8px;bottom:24px;width:2px;background:repeating-linear-gradient(to bottom, var(--navy) 0 6px, transparent 6px 12px);}
+  .stop{position:relative;padding-left:64px;margin-bottom:50px;}
+  .stop:last-child{margin-bottom:0;}
+  .stop-marker{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;border:4px solid var(--paper);box-shadow:0 0 0 1px var(--navy);z-index:1;}
+  .stop-marker.novo{background:var(--ochre);}
+  .stop-eyebrow{font-size:11.5px;color:var(--ink-soft);margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+  .tag-novo{font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:600;color:#fff;background:var(--ochre);border-radius:10px;padding:1px 7px;}
+  .stop-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px 24px;}
+  .stop-card h3{font-size:19px;margin-bottom:12px;}
+  .stop-card p{font-size:14.5px;color:var(--ink-soft);margin:0 0 12px;}
+  .stop-card p:last-child{margin-bottom:0;}
+  .stop-card ol,.stop-card ul{margin:0 0 14px;padding-left:20px;}
+  .stop-card li{font-size:14.5px;color:var(--ink);margin-bottom:8px;line-height:1.5;}
+  .stop-card li:last-child{margin-bottom:0;}
+  .stop-card li b{color:var(--navy);}
+  .stop-card h4{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--ink);margin:16px 0 8px;}
+
+  .callout{display:flex;gap:10px;border-radius:8px;padding:12px 14px;font-size:13.5px;margin-top:14px;}
+  .callout b{font-weight:600;}
+  .callout.alert{background:var(--amber-bg);color:var(--amber-ink);border:1px solid #F3E0B0;}
+  .callout.info{background:var(--blue-bg);color:var(--blue-ink);border:1px solid #C7DDFB;}
+  .callout.danger{background:var(--red-bg);color:var(--red-ink);border:1px solid #F5B8B8;}
+  .callout .ctag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;flex-shrink:0;padding-top:1.5px;}
+
+  .codeblock{background:#16202B;color:#DCE3EA;border-radius:8px;padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.7;margin:10px 0 14px;overflow-x:auto;white-space:pre;}
+  .codeblock .warn{color:#FBBF24;}
+
+  .kbd{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:#EEF0F3;border:1px solid var(--line);border-radius:5px;padding:1px 6px;}
+
+  .pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:5px 12px 5px 6px;font-size:12.5px;background:#fff;}
+  .pill .swatch{width:16px;height:16px;border-radius:4px;flex-shrink:0;}
+
+  .mini-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 14px;}
+  .mini-table th,.mini-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);}
+  .mini-table th{color:var(--ink-soft);font-weight:600;font-size:12px;text-transform:none;}
+  .mini-table td{color:var(--ink);vertical-align:top;}
+  .mini-table td.err{color:var(--red-ink);font-weight:500;white-space:nowrap;}
+
+  /* espaço reservado pra print */
+  .shot-img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:14px;display:block;}
+  .screenshot-slot{display:none;gap:12px;align-items:flex-start;border:1.5px dashed var(--line);border-radius:10px;padding:14px 16px;margin-top:14px;background:#FAFBFB;}
+  .screenshot-slot-icon{font-size:20px;flex-shrink:0;opacity:.5;line-height:1;}
+  .screenshot-slot-name{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--navy);font-weight:600;margin-bottom:3px;}
+  .screenshot-slot-desc{font-size:12.5px;color:var(--ink-soft);}
+
+  .checkpoint{max-width:920px;margin:8px auto 80px;padding:0 8vw;}
+  .checkpoint-card{background:var(--navy);color:#fff;border-radius:14px;padding:34px 34px 30px;}
+  .checkpoint-card h2{color:#fff;font-size:22px;margin-bottom:6px;}
+  .checkpoint-card p.sub{color:#C7D6E3;font-size:14px;margin:0 0 22px;}
+  .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;}
+  @media (max-width:700px){.check-grid{grid-template-columns:1fr;}}
+  .check-item{display:flex;gap:10px;font-size:13.5px;color:#EAF0F6;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12);}
+  .check-item .num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ochre);flex-shrink:0;width:18px;}
+
+  .errors-card{max-width:920px;margin:0 auto 8px;padding:0 8vw;}
+  .errors-inner{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px 26px;}
+  .errors-inner h3{font-size:18px;margin-bottom:4px;}
+  .errors-inner p.sub{color:var(--ink-soft);font-size:13.5px;margin:0 0 14px;}
+
+  footer{text-align:center;font-size:12.5px;color:var(--ink-soft);padding:0 0 60px;}
+
+  .go-btn{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;text-decoration:none;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14.5px;padding:12px 20px;border-radius:10px;margin-top:16px;transition:background .15s,transform .15s;}
+  .go-btn:hover{background:#0E2C45;transform:translateY(-1px);}
+  .go-btn .arrow{font-family:'Inter',sans-serif;transition:transform .15s;}
+  .go-btn:hover .arrow{transform:translateX(3px);}
+  .type-chip-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px;}
+  .type-chip{border:1px solid var(--line);background:#F4F5F7;border-radius:20px;padding:6px 14px;font-size:12.5px;color:var(--ink-soft);}
+  .type-chip b{color:var(--ink);font-weight:600;}
+
+  /* menu de etapas */
+  html{scroll-behavior:smooth;}
+  .progress-bar{justify-content:space-between;flex-wrap:wrap;row-gap:8px;}
+  .pb-title{display:flex;align-items:center;gap:10px;}
+  .stage-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%;}
+  .stage-nav::-webkit-scrollbar{display:none;}
+  .stage-nav a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;color:var(--ink-soft);font-size:12.5px;font-weight:500;padding:4px 10px 4px 5px;border:1px solid var(--line);border-radius:20px;background:#fff;transition:background .15s,color .15s,border-color .15s;}
+  .stage-nav a .sn{width:18px;height:18px;border-radius:50%;background:#EEF0F3;color:var(--navy);font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+  .stage-nav a.nav-check{padding-left:10px;}
+  .stage-nav a:hover{border-color:var(--navy);color:var(--navy);}
+  .stage-nav a.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .stage-nav a.active .sn{background:#fff;}
+  .stop,.checkpoint{scroll-margin-top:72px;}
+  .phase-anchor{position:absolute;top:0;scroll-margin-top:72px;}
+  @media (max-width:760px){.stop,.checkpoint,.phase-anchor{scroll-margin-top:100px;}}
+  a.phase{display:block;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s;}
+  a.phase:hover{border-color:var(--navy);box-shadow:0 4px 14px rgba(18,58,92,.10);transform:translateY(-1px);}
+
+  /* checklist com links */
+  a.check-item{text-decoration:none;align-items:baseline;transition:color .15s;}
+  a.check-item .go{margin-left:auto;padding-left:10px;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#8FA8BF;white-space:nowrap;}
+  a.check-item:hover{color:#fff;}
+  a.check-item:hover .go{color:var(--ochre);}
+  .stop:target .stop-card{animation:flash 1.6s ease-out;}
+  @keyframes flash{0%{box-shadow:0 0 0 3px var(--ochre);}100%{box-shadow:0 0 0 3px transparent;}}
+
+  /* modal de imagem */
+  .shot-img{cursor:zoom-in;transition:box-shadow .15s;}
+  .shot-img:hover{box-shadow:0 6px 20px rgba(18,58,92,.14);}
+  .lightbox{position:fixed;inset:0;z-index:100;background:rgba(10,18,28,.86);display:none;align-items:center;justify-content:center;padding:3vh 3vw;cursor:zoom-out;}
+  .lightbox.open{display:flex;animation:fade .15s ease-out;}
+  .lightbox img{max-width:94vw;max-height:94vh;width:auto;height:auto;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#fff;}
+  .lightbox-close{position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1;cursor:pointer;}
+  .lightbox-close:hover{background:rgba(255,255,255,.26);}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  body.no-scroll{overflow:hidden;}
+  @media (max-width:600px){
+    .progress-bar{padding:8px 16px;}
+    .pb-title{display:none;}
+    .stage-nav{gap:4px;}
+    .stage-nav a{font-size:11.5px;padding:3px 8px 3px 4px;gap:4px;}
+    .stage-nav a.nav-check{padding-left:8px;}
+    .stop,.checkpoint,.phase-anchor{scroll-margin-top:60px;}
+    .mini-table td.err{white-space:normal;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="progress-bar">
+    <div class="pb-title"><div class="dot"></div> Guia do Gerador OFERTÃÃÃO</div>
+    <nav class="stage-nav" aria-label="Etapas">
+      <a href="#etapa-1" data-stage="1"><span class="sn">1</span>Preparar</a>
+      <a href="#etapa-2" data-stage="2"><span class="sn">2</span>Montar</a>
+      <a href="#etapa-3" data-stage="3"><span class="sn">3</span>Ajustar</a>
+      <a href="#etapa-4" data-stage="4"><span class="sn">4</span>Publicar</a>
+      <a href="#etapa-5" data-stage="5"><span class="sn">5</span>Disparar</a>
+      <a href="#checklist" class="nav-check">Checklist</a>
+    </nav>
+  </div>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-kicker">Gerador OFERTÃÃÃO · guia completo · v7</div>
+      <h1>Do zero ao primeiro email do OFERTÃÃÃO criado no Marketing Cloud</h1>
+      <p class="lead">Este guia é bem parecido com o do Automatizador de Ofertas — a diferença está em três pontos: cada produto carrega <b>3 preços</b> (Para Todos, App e App+Cartão), todos os cliques do e-mail levam para o <b>mesmo link tagueado</b> (o AppsFlyer identifica de onde veio o clique pela própria URL) e a ferramenta traz alguns blocos extras, como o content ID logo abaixo do topo e o toggle do bloco explicativo.</p>
+
+      <div class="trail-preview">
+        <div class="trail-preview-label">O caminho que você vai percorrer</div>
+        <svg class="previewsvg" viewBox="0 0 800 130" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker></defs>
+          <path d="M 60 65 C 120 65, 120 40, 190 40" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M 230 40 C 280 40, 280 65, 340 65" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M 380 65 C 430 65, 430 90, 490 90" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M 530 90 C 580 90, 580 40, 630 40" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M 670 40 C 710 40, 710 65, 750 65" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+          <circle cx="40" cy="65" r="20" fill="#2D9E6B"/><text x="40" y="69" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="8.5" font-weight="600">XLS</text>
+          <rect x="190" y="20" width="40" height="40" rx="8" fill="#FF6800"/><text x="210" y="44" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="8.5" font-weight="600">AMP</text>
+          <rect x="340" y="45" width="40" height="40" rx="8" fill="#1D4ED8"/><text x="360" y="69" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="9" font-weight="600">R$</text>
+          <rect x="490" y="70" width="40" height="40" rx="8" fill="#123A5C"/><text x="510" y="94" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="7.5" font-weight="600">MC</text>
+          <circle cx="670" cy="40" r="20" fill="#123A5C"/><text x="670" y="44" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="8" font-weight="600">TEST</text>
+          <circle cx="770" cy="65" r="20" fill="#0E7C77"/><text x="770" y="69" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="8" font-weight="600">OK</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="panorama">
+    <h2>As 4 grandes etapas</h2>
+    <p class="sub">Todo o percurso deste guia se organiza nessas quatro fases. As paradas da trilha abaixo detalham cada uma delas.</p>
+    <div class="phase-row">
+      <a class="phase" href="#etapa-1"><div class="pnum">1</div><div class="ptitle">Preparar o ambiente</div><div class="pdesc">Instalar as ferramentas e organizar os arquivos no computador.</div></a>
+      <a class="phase" href="#etapa-2"><div class="pnum">2</div><div class="ptitle">Montar a campanha</div><div class="pdesc">Conectar ao Marketing Cloud, subir a planilha e preencher os campos.</div></a>
+      <a class="phase" href="#etapa-3"><div class="pnum">3</div><div class="ptitle">Ajustar e conferir</div><div class="pdesc">Editar, ocultar, adicionar produtos e resolver alertas, sem tocar no AMP.</div></a>
+      <a class="phase" href="#etapa-4"><div class="pnum">4</div><div class="ptitle">Publicar</div><div class="pdesc">Criar os emails no Marketing Cloud e exportar os relatórios.</div></a>
+      <a class="phase" href="#etapa-5"><div class="pnum">5</div><div class="ptitle">Disparar</div><div class="pdesc">Enviar de verdade no Marketing Cloud, com o guia próprio de disparo.</div></a>
+    </div>
+  </section>
+
+  <section class="trail">
+    <div class="trail-line"></div>
+
+    <!-- STOP 1 -->
+    <div class="stop" id="parada-1"><span class="phase-anchor" id="etapa-1"></span>
+      <div class="stop-marker">1</div>
+      <div class="stop-eyebrow">Preparar o ambiente</div>
+      <div class="stop-card">
+        <h3>Instalar o VS Code e o Live Server</h3>
+        <p>Assim como o Automatizador de Ofertas, o Gerador OFERTÃÃÃO é um arquivo HTML que precisa rodar por um servidor local para conseguir falar com o Marketing Cloud. Sem isso, o navegador bloqueia a conexão. O jeito mais simples de resolver é o VS Code com a extensão Live Server.</p>
+        <h4>Instalar o VS Code</h4>
+        <ol>
+          <li>Acesse <span class="mono">code.visualstudio.com</span> no navegador</li>
+          <li>Clique no botão de download para o seu sistema</li>
+          <li>Abra o instalador e siga clicando em avançar até o fim</li>
+        </ol>
+        <h4>Instalar a extensão Live Server</h4>
+        <ol>
+          <li>Abra o VS Code</li>
+          <li>Clique no ícone de quadradinhos na barra lateral esquerda, ou pressione <span class="kbd">Ctrl+Shift+X</span></li>
+          <li>Na busca, digite <span class="mono">Live Server</span></li>
+          <li>Clique em <b>Install</b> na extensão da Ritwick Dey, a primeira da lista</li>
+        </ol>
+        <div class="callout alert"><span class="ctag">atenção</span><span>O VS Code é obrigatório para essa ferramenta funcionar. Abrir o arquivo direto pelo navegador, com clique duplo, não funciona porque o CORS bloqueia a conexão com o Marketing Cloud.</span></div>
+        <div class="callout info"><span class="ctag">já tem</span><span>Se você já instalou o VS Code e o Live Server para o Automatizador de Ofertas, pode pular direto para a próxima parada — é a mesma instalação para as duas ferramentas.</span></div>
+        <img class="shot-img" src="imgs/o01-extensao-live-server.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o01-extensao-live-server.png</div><div class="screenshot-slot-desc">Print da aba de extensões do VS Code com "Live Server" buscado e o botão Install visível.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 2 -->
+    <div class="stop" id="parada-2">
+      <div class="stop-marker">2</div>
+      <div class="stop-eyebrow">Preparar o ambiente</div>
+      <div class="stop-card">
+        <h3>Organizar os arquivos da ferramenta</h3>
+        <p>O Gerador OFERTÃÃÃO também é composto por dois arquivos que precisam estar sempre juntos, na mesma pasta.</p>
+        <ul>
+          <li><span class="mono">atacadao-ofertao-mc.html</span>, a ferramenta em si</li>
+          <li><span class="mono">atacadao-ofertao-template.js</span>, o template de email que ela usa</li>
+        </ul>
+        <ol>
+          <li>Crie uma pasta no computador, por exemplo <span class="mono">OFERTAAAO_ATC</span></li>
+          <li>Coloque os dois arquivos dentro dela</li>
+        </ol>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Nunca mova um arquivo sem o outro. Se o template não estiver ao lado do HTML, a ferramenta não consegue montar o email.</span></div>
+        <div class="callout danger"><span class="ctag">cuidado com o nome</span><span>Existe um arquivo parecido chamado <span class="mono">atacadao-template.js</span> — esse é do Automatizador de Ofertas normal, não do OFERTÃÃÃO. Se colocar os dois na mesma pasta, confira sempre o nome completo antes de substituir um arquivo: o do OFERTÃÃÃO tem o <span class="mono">-ofertao-</span> no meio do nome.</span></div>
+        <img class="shot-img" src="imgs/o02-pasta-arquivos.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o02-pasta-arquivos.png</div><div class="screenshot-slot-desc">Print do Explorer/Finder mostrando a pasta com os dois arquivos do OFERTÃÃÃO lado a lado.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 3 -->
+    <div class="stop" id="parada-3">
+      <div class="stop-marker">3</div>
+      <div class="stop-eyebrow">Preparar o ambiente</div>
+      <div class="stop-card">
+        <h3>Abrir a ferramenta pelo Live Server</h3>
+        <p>Sempre que for usar a ferramenta, o caminho é o mesmo:</p>
+        <ol>
+          <li>Abra o VS Code</li>
+          <li>Vá em <b>File → Open Folder</b> e selecione a pasta com os dois arquivos</li>
+          <li>Clique no arquivo <span class="mono">atacadao-ofertao-mc.html</span> para abri-lo</li>
+          <li>Clique com o botão direito em qualquer lugar do código</li>
+          <li>Selecione <b>Open with Live Server</b></li>
+          <li>O navegador abre sozinho em <span class="mono">http://127.0.0.1:5500/atacadao-ofertao-mc.html</span></li>
+        </ol>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Use sempre o Live Server para abrir. Um clique duplo no arquivo abre no navegador, mas a conexão com o Marketing Cloud fica bloqueada.</span></div>
+        <div class="callout info"><span class="ctag">dica</span><span>Depois de abrir, pode deixar o VS Code minimizado. Não precisa ficar olhando para ele enquanto trabalha no navegador.</span></div>
+        <img class="shot-img" src="imgs/o03-open-with-live-server.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o03-open-with-live-server.png</div><div class="screenshot-slot-desc">Print do menu de botão direito no VS Code com "Open with Live Server" em destaque.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 4 -->
+    <div class="stop" id="parada-4"><span class="phase-anchor" id="etapa-2"></span>
+      <div class="stop-marker">4</div>
+      <div class="stop-eyebrow">Montar a campanha</div>
+      <div class="stop-card">
+        <h3>Conectar ao Marketing Cloud</h3>
+        <p>Com a ferramenta aberta, o primeiro passo é conectar. As credenciais compartilhadas já vêm preenchidas.</p>
+        <table class="mini-table">
+          <tr><th>Campo</th><th>O que é</th></tr>
+          <tr><td class="mono">Client ID</td><td>Identificador do pacote de API no MC</td></tr>
+          <tr><td class="mono">Client Secret</td><td>Senha da API. Não compartilhe fora do time</td></tr>
+          <tr><td class="mono">Auth URI</td><td>Endereço de autenticação da conta MC</td></tr>
+          <tr><td class="mono">MID</td><td>ID da Business Unit</td></tr>
+          <tr><td class="mono">Proxy URL</td><td>Endereço intermediário que resolve o CORS</td></tr>
+        </table>
+        <ol>
+          <li>Confira se os campos vieram preenchidos</li>
+          <li>Clique em <b>🔐 Conectar</b></li>
+          <li>Espere o indicador virar <b>Conectado ✓</b>, com o ponto verde</li>
+        </ol>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Se der erro de conexão, o Client Secret pode ter expirado. No MC, vá em Setup → Installed Packages → seu package → Rotate Secret, e peça o novo valor a quem administra o pacote.</span></div>
+        <img class="shot-img" src="imgs/o04-conectado-mc.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o04-conectado-mc.png</div><div class="screenshot-slot-desc">Print dos campos de conexão preenchidos com o indicador "Conectado" e o ponto verde visíveis.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 5 -->
+    <div class="stop" id="parada-5">
+      <div class="stop-marker">5</div>
+      <div class="stop-eyebrow">Montar a campanha</div>
+      <div class="stop-card">
+        <h3>Fazer upload da planilha de ofertas</h3>
+        <p>Com a conexão pronta, é hora de subir a planilha que chega com as ofertas da semana.</p>
+        <ol>
+          <li>Na seção <b>1. Planilha de ofertas</b>, clique na área de upload ou arraste o arquivo Excel direto para ela</li>
+          <li>A ferramenta reconhece sozinha o formato da planilha — Super Sexta, Ofertão Gráfico ou o modelo genérico — e lê os estados direto da coluna <b>PRAÇA</b></li>
+          <li>O indicador no topo mostra o nome do arquivo carregado</li>
+        </ol>
+        <div class="callout info"><span class="ctag">diferença</span><span>Ao contrário do Automatizador de Ofertas, aqui não precisa se preocupar com qual modelo de planilha está usando — a ferramenta detecta automaticamente qual dos três formatos é e ajusta a leitura sozinha.</span></div>
+        <img class="shot-img" src="imgs/o05-upload-planilha.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o05-upload-planilha.png</div><div class="screenshot-slot-desc">Print logo após o upload, mostrando o nome do arquivo carregado no indicador do topo.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 6 -->
+    <div class="stop" id="parada-6">
+      <div class="stop-marker">6</div>
+      <div class="stop-eyebrow">Montar a campanha</div>
+      <div class="stop-card">
+        <h3>Preencher os campos da campanha</h3>
+        <p>Antes de gerar o código, complete os dados que variam de campanha para campanha.</p>
+        <ul>
+          <li><b>Nome base do email</b>, o nome que vai identificar cada estado no MC. É a partir do final dele, como <span class="mono">_sp</span> ou <span class="mono">_rj</span>, que a ferramenta reconhece o estado</li>
+          <li><b>Data válida</b> da campanha</li>
+          <li><b>Link base da campanha</b> — o link tagueado do AppsFlyer</li>
+          <li><b>Imagem do topo</b></li>
+          <li><b>Content ID logo abaixo da imagem do topo</b> (opcional)</li>
+          <li><b>Bloco explicativo</b> (toggle) e seu Content ID (opcional)</li>
+          <li><b>Content ID extra</b>, antes do banner do App (opcional)</li>
+          <li><b>Content ID do banner do App</b></li>
+          <li><b>Assunto e pré-header</b> do email</li>
+        </ul>
+
+        <h4>Sobre o link base da campanha</h4>
+        <p>Diferente do Automatizador de Ofertas — onde cada produto pode abrir uma página diferente no site — no OFERTÃÃÃO <b>todos os cliques do e-mail levam para o mesmo link</b>, o link tagueado do AppsFlyer. O que muda é só uma variável no final da URL, que identifica de onde veio o clique:</p>
+        <table class="mini-table">
+          <tr><th>Onde</th><th>Variável adicionada</th></tr>
+          <tr><td>Imagem do topo</td><td class="mono">?img_header</td></tr>
+          <tr><td>Cada oferta (foto + card inteiro)</td><td class="mono">?oferta1, ?oferta2...</td></tr>
+          <tr><td>Botão "Ativar todas as ofertas"</td><td class="mono">?cta</td></tr>
+        </table>
+        <p>Você só preenche o link base uma vez — a ferramenta monta o resto sozinha para cada posição, em cada estado.</p>
+
+        <div class="callout info"><span class="ctag">padrão</span><span>Os três Content IDs (topo, explicativo, extra) são opcionais. Se ficarem vazios, o email simplesmente não mostra esses blocos. O bloco explicativo nativo (com os 3 níveis de economia) vem ativado por padrão — desligue o toggle se a campanha não precisar dele.</span></div>
+        <img class="shot-img" src="imgs/o06-campos-campanha.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o06-campos-campanha.png</div><div class="screenshot-slot-desc">Print da seção de configurações gerais com nome base, link base, imagem do topo e os três campos de Content ID visíveis.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 7 -->
+    <div class="stop" id="parada-7">
+      <div class="stop-marker">7</div>
+      <div class="stop-eyebrow">Montar a campanha</div>
+      <div class="stop-card">
+        <h3>Selecionar a pasta no Content Builder</h3>
+        <p>É nessa pasta que os emails vão ser criados dentro do Marketing Cloud.</p>
+        <ol>
+          <li>Clique no campo <b>Pasta no Content Builder</b></li>
+          <li>Um dropdown mostra as pastas disponíveis</li>
+          <li>Digite para filtrar pelo nome</li>
+          <li>Clique na pasta certa. Nome e ID são preenchidos sozinhos</li>
+        </ol>
+        <div class="callout info"><span class="ctag">dica</span><span>Se a pasta ainda não existir, deixe o campo de ID vazio. A ferramenta cria a pasta automaticamente com o nome informado.</span></div>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Se a pasta já existir mas não aparecer no dropdown, copie o ID dela direto da URL do Content Builder e cole manualmente no campo de ID.</span></div>
+        <img class="shot-img" src="imgs/o07-selecionar-pasta.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o07-selecionar-pasta.png</div><div class="screenshot-slot-desc">Print do dropdown de pastas aberto, com o filtro de busca digitado.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 8 -->
+    <div class="stop" id="parada-8"><span class="phase-anchor" id="etapa-3"></span>
+      <div class="stop-marker">8</div>
+      <div class="stop-eyebrow">Ajustar e conferir</div>
+      <div class="stop-card">
+        <h3>Gerar o AMPscript e resolver os alertas</h3>
+        <p>Com tudo preenchido, é hora de gerar o código de cada estado de uma vez.</p>
+        <ol>
+          <li>Clique em <b>⚡ Gerar AMPscript — todos os estados</b></li>
+          <li>A ferramenta monta o código de cada estado automaticamente</li>
+          <li>Observe as etiquetas ao lado de cada estado</li>
+        </ol>
+        <div class="pillrow">
+          <span class="pill"><span class="swatch" style="background:#FCD34D"></span>⚠ alerta pendente, precisa de edição manual</span>
+          <span class="pill"><span class="swatch" style="background:#1D4ED8"></span>✏ editado, já revisado por você</span>
+        </div>
+        <p>Os alertas aparecem nos mesmos três casos do Automatizador: produto com mais de um SKU, produto de bebida sem imagem manual, e produto sem nenhum dos 3 preços preenchido.</p>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Resolva todos os alertas pendentes antes de criar os emails no MC. Um email criado com aviso pendente pode sair com imagem quebrada.</span></div>
+        <img class="shot-img" src="imgs/o08-alertas-estado.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o08-alertas-estado.png</div><div class="screenshot-slot-desc">Print da aba de um estado com a etiqueta de alerta pendente (amarela) visível em algum produto.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 9 -->
+    <div class="stop" id="parada-9">
+      <div class="stop-marker">9</div>
+      <div class="stop-eyebrow">Ajustar e conferir</div>
+      <div class="stop-card">
+        <h3>Editar um produto sem tocar no AMP</h3>
+        <p>Assim como no Automatizador, tudo que costumava exigir mexer direto no código tem um ícone próprio na tabela de produtos.</p>
+        <table class="mini-table">
+          <tr><th>Ícone</th><th>O que edita</th></tr>
+          <tr><td>✏️</td><td>Nome do produto</td></tr>
+          <tr><td>✏️</td><td>Embalagem</td></tr>
+          <tr><td>✏️</td><td>Os <b>3 preços</b> de uma vez (Todos, App, App+Cartão) e o preço "de"</td></tr>
+          <tr><td>🔗</td><td>Link manual do produto</td></tr>
+          <tr><td>🖼</td><td>Imagem manual do produto</td></tr>
+          <tr><td>🌐</td><td>Abre o produto no site da loja de referência, pra conferir o preço manualmente</td></tr>
+        </table>
+        <ol>
+          <li>Clique no ícone correspondente na linha do produto</li>
+          <li>Ajuste o valor no popup que abrir</li>
+          <li>Clique em <b>Salvar</b></li>
+        </ol>
+        <div class="callout info"><span class="ctag">diferença</span><span>No Automatizador de Ofertas cada produto tem um preço só. Aqui o ícone ✏️ de preço abre um único popup com os <b>3 valores do OFERTÃÃÃO</b> de uma vez: 1️⃣ Para Todos, 2️⃣ App Meu Atacadão, 3️⃣ App + Cartão.</span></div>
+        <div class="callout info"><span class="ctag">dica</span><span>O botão fica destacado em verde quando o campo já tem um valor manual salvo (link ou imagem).</span></div>
+        <img class="shot-img" src="imgs/o09-icones-edicao.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o09-icones-edicao.png</div><div class="screenshot-slot-desc">Print de uma linha de produto com os ícones ✏️ 🔗 🖼 🌐 visíveis e os 3 preços na coluna correspondente.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 10 -->
+    <div class="stop" id="parada-10">
+      <div class="stop-marker">10</div>
+      <div class="stop-eyebrow">Ajustar e conferir</div>
+      <div class="stop-card">
+        <h3>Ocultar um produto sem apagar os dados</h3>
+        <p>O ícone 👁️ / 🙈 no início da linha tira o produto do e-mail sem apagar nada. Útil quando uma oferta cai de última hora mas pode voltar a valer depois.</p>
+        <ol>
+          <li>Clique em 👁️ na linha do produto pra ocultar</li>
+          <li>O ícone vira 🙈 e a linha fica esmaecida</li>
+          <li>Clique de novo pra reativar o produto</li>
+        </ol>
+        <div class="callout info"><span class="ctag">dica</span><span>Diferente do Automatizador de Ofertas, o OFERTÃÃÃO não tem setas de reordenar nem uma etiqueta pra alternar entre Normal e App — a posição de cada produto vem direto da planilha, e o que é "App" é definido pelos próprios preços preenchidos, não por uma categoria separada.</span></div>
+        <img class="shot-img" src="imgs/o10-ocultar-produto.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o10-ocultar-produto.png</div><div class="screenshot-slot-desc">Print da tabela mostrando uma linha de produto ocultado, esmaecida, com o ícone 🙈.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 11 -->
+    <div class="stop" id="parada-11">
+      <div class="stop-marker">11</div>
+      <div class="stop-eyebrow">Ajustar e conferir</div>
+      <div class="stop-card">
+        <h3>Adicionar produtos a um estado que já existe</h3>
+        <p>No cabeçalho de cada estado tem um botão <b>+ Produto</b>. Ele abre um formulário onde dá pra cadastrar um ou vários produtos de uma vez, sem precisar subir planilha de novo.</p>
+        <ol>
+          <li>Clique em <b>+ Produto</b> no cabeçalho do estado</li>
+          <li>Preencha SKU e os 3 preços (obrigatórios) de cada produto</li>
+          <li>Use <b>+ Adicionar produto</b> dentro do popup pra incluir mais um produto na mesma leva</li>
+          <li>Campos como link, imagem e limite por CPF ficam dentro de "+ Mais campos opcionais"</li>
+          <li>Clique em <b>Adicionar produto(s)</b></li>
+        </ol>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Cada estado aceita no máximo 10 produtos. A ferramenta avisa quando não há mais espaço.</span></div>
+        <div class="callout info"><span class="ctag">dica</span><span>Se o estado já tinha AMPscript gerado, a ferramenta atualiza o código sozinha assim que os produtos são adicionados — não precisa clicar em "Gerar" de novo.</span></div>
+        <img class="shot-img" src="imgs/o11-adicionar-produto.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o11-adicionar-produto.png</div><div class="screenshot-slot-desc">Print do popup "+ Adicionar produto(s)" com um ou dois produtos preenchidos.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 12 -->
+    <div class="stop" id="parada-12">
+      <div class="stop-marker">12</div>
+      <div class="stop-eyebrow">Ajustar e conferir</div>
+      <div class="stop-card">
+        <h3>Adicionar um estado novo do zero</h3>
+        <p>Pra uma campanha que não veio na planilha original, ou um estado que ficou de fora, é o mesmo formulário da parada anterior — só que sem estado fixo.</p>
+        <ol>
+          <li>No fim da barra de abas, clique em <b>+ Adicionar estado</b></li>
+          <li>Digite a sigla do estado (ex: SC, RJ, MG)</li>
+          <li>Cadastre um ou mais produtos, com SKU e os 3 preços de cada um</li>
+          <li>Clique em <b>Salvar estado</b></li>
+        </ol>
+        <img class="shot-img" src="imgs/o12-adicionar-estado.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o12-adicionar-estado.png</div><div class="screenshot-slot-desc">Print da barra de abas com o botão "+ Adicionar estado" visível no final.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 13 (NOVO) -->
+    <div class="stop" id="parada-13">
+      <div class="stop-marker novo">13</div>
+      <div class="stop-eyebrow">Ajustar e conferir <span class="tag-novo">novo</span></div>
+      <div class="stop-card">
+        <h3>Editar o texto legal só de um estado</h3>
+        <p>O OFERTÃÃÃO tem um recurso que o Automatizador de Ofertas não tem: dá pra trocar o texto legal (o rodapé com as condições da oferta) de <b>um único estado</b>, sem afetar a configuração geral nem os outros estados já gerados.</p>
+        <ol>
+          <li>No cabeçalho do estado, clique em <b>✏️ Texto legal</b></li>
+          <li>Ajuste o texto singular (1 oferta) e o plural (2 ou mais ofertas)</li>
+          <li>Clique em <b>Salvar no AMP do [estado]</b></li>
+        </ol>
+        <div class="callout info"><span class="ctag">quando usar</span><span>Útil quando um estado específico tem uma condição diferente dos outros — por exemplo, um prazo de validade distinto ou uma observação que só se aplica àquela praça.</span></div>
+        <img class="shot-img" src="imgs/o13-texto-legal-estado.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o13-texto-legal-estado.png</div><div class="screenshot-slot-desc">Print do popup "Texto legal — só do estado X" com os campos singular e plural preenchidos.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 14 -->
+    <div class="stop" id="parada-14">
+      <div class="stop-marker">14</div>
+      <div class="stop-eyebrow">Ajustar e conferir</div>
+      <div class="stop-card">
+        <h3>Ficar de olho nas situações especiais</h3>
+        <p>A ferramenta reconhece sozinha dois casos que sempre pedem uma revisão manual antes do disparo — os mesmos do Automatizador de Ofertas.</p>
+
+        <h4>Produtos com mais de um SKU</h4>
+        <p><b>O que acontece:</b> quando a planilha traz SKUs separados, a ferramenta usa o primeiro como principal e avisa que falta completar link e imagem, porque uma montagem com mais de um produto não tem imagem pronta no catálogo.</p>
+        <div class="codeblock">SET @nome_produto1 = "Oleo de Soja Liza ou Veleiro"
+<span class="warn">SET @link_manual_produto1 = "⚠ BUSCAR LINK DOS PRODUTOS"</span>
+<span class="warn">SET @imagem_manual_produto1 = "⚠ Buscar link da imagem sku_69521_69520"</span></div>
+        <p><b>Como corrigir:</b> clique em 🔗 e 🖼 na linha do produto e preencha com o link de busca e a imagem de montagem certos. Depois de salvo, a etiqueta some.</p>
+
+        <h4>Produtos de bebida</h4>
+        <p><b>O que acontece:</b> qualquer item com nome de cerveja, whisky, vinho ou outro destilado recebe um aviso parecido no campo de imagem, porque bebida costuma exigir uma imagem específica de campanha.</p>
+        <div class="codeblock"><span class="warn">SET @imagem_manual_produto1 = "⚠ BEBIDA - add manualmente sku_86273"</span></div>
+        <p><b>Como corrigir:</b> mesma coisa, clique em 🖼 e cole a imagem certa.</p>
+
+        <div class="callout alert"><span class="ctag">atenção</span><span>Nos dois casos, resolva antes de seguir para a criação no MC. Um alerta pendente pode virar imagem quebrada no e-mail final.</span></div>
+        <img class="shot-img" src="imgs/o14-situacoes-especiais.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o14-situacoes-especiais.png</div><div class="screenshot-slot-desc">Print de um produto multi-SKU com a etiqueta de alerta amarela e o aviso "⚠ Buscar link da imagem" visível.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 15 -->
+    <div class="stop" id="parada-15"><span class="phase-anchor" id="etapa-4"></span>
+      <div class="stop-marker">15</div>
+      <div class="stop-eyebrow">Publicar</div>
+      <div class="stop-card">
+        <h3>Criar os emails no Marketing Cloud</h3>
+        <p>Com os alertas resolvidos, o email já pode ser publicado no MC.</p>
+        <ol>
+          <li>Confirme que o indicador de conexão ainda está verde</li>
+          <li>Clique em <b>🚀 Criar todos os emails no MC</b></li>
+          <li>Acompanhe o log em tempo real. Cada estado aparece conforme é criado</li>
+          <li>Ao terminar, abra o Content Builder no MC para revisar</li>
+        </ol>
+        <div class="callout info"><span class="ctag">dica</span><span>Se precisar recriar só um estado depois de um ajuste, use o botão <b>☁ Criar no MC</b> dentro do card daquele estado específico. Não precisa gerar tudo de novo.</span></div>
+        <div class="callout info"><span class="ctag">bônus</span><span>O botão <b>🏪 Loja [estado]</b>, no cabeçalho de cada estado, abre o site já trocando pra loja de referência daquele estado — útil pra conferir manualmente se os 3 preços do e-mail batem com o que está no site antes de disparar.</span></div>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Nunca edite o HTML direto no Content Builder depois que a ferramenta criou o email. Se precisar de ajuste, edite aqui na ferramenta e recrie — o email é sobrescrito automaticamente.</span></div>
+        <img class="shot-img" src="imgs/o15-criar-emails-mc.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o15-criar-emails-mc.png</div><div class="screenshot-slot-desc">Print do log de criação em andamento, com pelo menos dois estados já marcados como criados.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 16 (NOVO) -->
+    <div class="stop" id="parada-16">
+      <div class="stop-marker novo">16</div>
+      <div class="stop-eyebrow">Publicar <span class="tag-novo">novo</span></div>
+      <div class="stop-card">
+        <h3>Acompanhar o status de cada estado</h3>
+        <p>Cada estado tem um seletor de status próprio, útil pra saber em que ponto do processo cada praça está sem precisar abrir o AMP de todo mundo.</p>
+        <table class="mini-table">
+          <tr><th>Status</th><th>Quando usar</th></tr>
+          <tr><td>⬜ Pendente</td><td>Ainda não foi revisado</td></tr>
+          <tr><td>👁 Revisado</td><td>Alguém já conferiu o conteúdo</td></tr>
+          <tr><td>☁ Enviado para o MC</td><td>Email já criado no Content Builder</td></tr>
+          <tr><td>📤 Enviado para aprovação</td><td>Aguardando aprovação de terceiros</td></tr>
+          <tr><td>⚠️ Necessita ajuste</td><td>Aprovação voltou com pendência</td></tr>
+          <tr><td>✅ OK para disparo</td><td>Tudo certo, pronto pra seguir pro disparo</td></tr>
+          <tr><td>🚀 Disparado</td><td>Já foi enviado de verdade</td></tr>
+        </table>
+        <div class="callout info"><span class="ctag">dica</span><span>Esse status é só um controle visual dentro da ferramenta — mudar o status não afeta o AMP nem o email criado no MC.</span></div>
+        <img class="shot-img" src="imgs/o16-status-estado.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o16-status-estado.png</div><div class="screenshot-slot-desc">Print do seletor de status de um estado com as opções abertas.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 17 -->
+    <div class="stop" id="parada-17">
+      <div class="stop-marker">17</div>
+      <div class="stop-eyebrow">Publicar</div>
+      <div class="stop-card">
+        <h3>Exportar o relatório e guardar o registro</h3>
+        <p>Antes de considerar a campanha pronta, feche o ciclo com uma conferência final.</p>
+        <ul>
+          <li><b>Relatório geral</b>: exporta todos os estados criados, pra guardar como registro</li>
+          <li><b>Relatório de divergências</b>: reúne só os produtos com diferença entre o preço do email e o preço do site, quando essa checagem foi feita manualmente pelo botão 🌐</li>
+          <li>Abra pelo menos dois ou três estados no Content Builder para conferir se o HTML ficou correto</li>
+          <li>Envie um teste para o grupo de teste configurado</li>
+        </ul>
+        <div class="callout info"><span class="ctag">dica</span><span>Guarde o relatório exportado na mesma pasta de evidências que você já usa para prints de disparo. Ajuda a comparar campanhas depois.</span></div>
+        <img class="shot-img" src="imgs/o17-relatorio-teste.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/o17-relatorio-teste.png</div><div class="screenshot-slot-desc">Print do relatório exportado, ou do email de teste recebido na caixa de entrada.</div></div></div>
+      </div>
+    </div>
+
+    <!-- STOP 18 (link para o guia de disparo) -->
+    <div class="stop" id="parada-18"><span class="phase-anchor" id="etapa-5"></span>
+      <div class="stop-marker novo">18</div>
+      <div class="stop-eyebrow">Disparar <span class="tag-novo">novo</span></div>
+      <div class="stop-card">
+        <h3>Disparar a campanha de verdade</h3>
+        <p>Criar o email no MC (parada 15) e exportar o relatório (parada 17) ainda não é o disparo. Enviar de fato — pra base de contatos, com as exclusões certas — é a mesma etapa de sempre, independente de o email ter sido criado pelo Automatizador de Ofertas ou pelo Gerador OFERTÃÃÃO.</p>
+        <div class="type-chip-row">
+          <span class="type-chip"><b>Disparos de ofertas</b> · o fluxo do Automatizador e do OFERTÃÃÃO</span>
+          <span class="type-chip"><b>Disparos pontuais</b> · campanhas fora do fluxo de ofertas</span>
+        </div>
+        <p>O guia de disparo cobre localizar o email já criado, as duas bases que sempre precisam ser excluídas, escolher a base certa do estado, e a conferência final antes de clicar em Send.</p>
+        <a class="go-btn" href="tutorial_disparos.html">Abrir o guia de disparo<span class="arrow">→</span></a>
+        <div class="callout alert" style="margin-top:18px;"><span class="ctag">atenção</span><span>Esse guia fica num arquivo separado, na mesma pasta deste. Se você moveu este HTML de lugar, mova o guia de disparo junto.</span></div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="errors-card">
+    <div class="errors-inner">
+      <h3>Se algo der errado</h3>
+      <p class="sub">Os problemas mais comuns e como resolver rápido. Os dois casos de produto (multi-SKU e bebida) estão detalhados na parada 14.</p>
+      <table class="mini-table">
+        <tr><th>Situação</th><th>O que fazer</th></tr>
+        <tr><td class="err">Failed to fetch</td><td>A ferramenta não foi aberta pelo Live Server. Feche e reabra pelo VS Code, com Open with Live Server.</td></tr>
+        <tr><td class="err">Não conecta / erro de autenticação</td><td>O Client Secret pode ter expirado. Gere um novo em Setup → Installed Packages no MC.</td></tr>
+        <tr><td class="err">Pasta já existe, erro ao criar</td><td>Selecione a pasta pelo dropdown, ou informe o ID manualmente no campo correspondente.</td></tr>
+        <tr><td class="err">Email criado sem imagem</td><td>Ficou um alerta pendente. Edite o campo de imagem (🖼) antes de recriar.</td></tr>
+        <tr><td class="err">Estado detectado errado</td><td>O nome base do email precisa terminar com o sufixo certo, como <span class="mono">_sp</span> ou <span class="mono">_rj</span>.</td></tr>
+        <tr><td class="err">Nenhum estado carregado</td><td>Confira se a planilha tem a coluna PRAÇA com a sigla do estado — os outros formatos são detectados automaticamente a partir dela.</td></tr>
+        <tr><td class="err">"+ Produto" bloqueado</td><td>O estado já tem 10 produtos, o limite da ferramenta. Oculte um antes de adicionar outro.</td></tr>
+        <tr><td class="err">Email montou com a estrutura antiga</td><td>O arquivo <span class="mono">atacadao-ofertao-template.js</span> na pasta ainda é uma versão anterior — confira a data de modificação e substitua pelo mais recente. Depois, force um recarregamento da página (Ctrl+Shift+R).</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="checkpoint" id="checklist">
+    <div class="checkpoint-card">
+      <h2>Checklist rápido de cada campanha</h2>
+      <p class="sub">Depois de aprender a trilha inteira, use esta lista como guia rápido nas próximas vezes.</p>
+      <div class="check-grid">
+        <a class="check-item" href="#parada-3"><span class="num">01</span>Abrir a pasta da ferramenta no VS Code e usar Open with Live Server<span class="go">parada 3 →</span></a>
+        <a class="check-item" href="#parada-4"><span class="num">02</span>Conferir a conexão com o MC, ponto verde no topo<span class="go">parada 4 →</span></a>
+        <a class="check-item" href="#parada-5"><span class="num">03</span>Fazer upload da planilha de ofertas<span class="go">parada 5 →</span></a>
+        <a class="check-item" href="#parada-6"><span class="num">04</span>Preencher nome base, data e link base da campanha<span class="go">parada 6 →</span></a>
+        <a class="check-item" href="#parada-6"><span class="num">05</span>Preencher imagem do topo e os Content IDs opcionais<span class="go">parada 6 →</span></a>
+        <a class="check-item" href="#parada-7"><span class="num">06</span>Selecionar a pasta no Content Builder<span class="go">parada 7 →</span></a>
+        <a class="check-item" href="#parada-8"><span class="num">07</span>Gerar o AMPscript de todos os estados<span class="go">parada 8 →</span></a>
+        <a class="check-item" href="#parada-9"><span class="num">08</span>Resolver os alertas pendentes (nome, embalagem, os 3 preços, link, imagem)<span class="go">parada 9 →</span></a>
+        <a class="check-item" href="#parada-11"><span class="num">09</span>Adicionar produtos ou estados que faltarem, ocultando o que não entra<span class="go">parada 11 →</span></a>
+        <a class="check-item" href="#parada-13"><span class="num">10</span>Ajustar o texto legal de um estado específico, se precisar<span class="go">parada 13 →</span></a>
+        <a class="check-item" href="#parada-15"><span class="num">11</span>Criar todos os emails no MC<span class="go">parada 15 →</span></a>
+        <a class="check-item" href="#parada-15"><span class="num">12</span>Usar o botão 🏪 Loja pra conferir os 3 preços manualmente<span class="go">parada 15 →</span></a>
+        <a class="check-item" href="#parada-16"><span class="num">13</span>Atualizar o status de cada estado<span class="go">parada 16 →</span></a>
+        <a class="check-item" href="#parada-17"><span class="num">14</span>Exportar o relatório e enviar um teste<span class="go">parada 17 →</span></a>
+        <a class="check-item" href="tutorial_disparos.html"><span class="num">15</span>Disparar de verdade, com as bases de exclusão certas<span class="go">guia de disparo →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>Dúvidas que este guia não cobre? Volte para quem construiu a ferramenta com você.</footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+    <button class="lightbox-close" type="button" aria-label="Fechar">×</button>
+    <img alt="">
+  </div>
+
+<script>
+  // modal das imagens
+  (function(){
+    var lb=document.getElementById('lightbox'), lbImg=lb.querySelector('img');
+    function open(src){lbImg.src=src;lb.classList.add('open');document.body.classList.add('no-scroll');}
+    function close(){lb.classList.remove('open');document.body.classList.remove('no-scroll');lbImg.removeAttribute('src');}
+    document.querySelectorAll('.shot-img').forEach(function(img){
+      img.addEventListener('click',function(){open(img.src);});
+    });
+    lb.addEventListener('click',close);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('open'))close();});
+  })();
+
+  // destaca a etapa atual no menu
+  (function(){
+    var links=document.querySelectorAll('.stage-nav a[data-stage]');
+    var map={'Preparar o ambiente':'1','Montar a campanha':'2','Ajustar e conferir':'3','Publicar':'4','Disparar':'5'};
+    var stops=[].slice.call(document.querySelectorAll('.stop'));
+    function update(){
+      var cur=null, y=window.innerHeight*0.35;
+      stops.forEach(function(st){ if(st.getBoundingClientRect().top<y) cur=st; });
+      var stage=null;
+      if(cur && cur.getBoundingClientRect().bottom>0){
+        stage=map[cur.querySelector('.stop-eyebrow').firstChild.textContent.trim()];
+      }
+      links.forEach(function(a){a.classList.toggle('active',a.dataset.stage===stage);});
+    }
+    window.addEventListener('scroll',update,{passive:true});
+    update();
+  })();
+</script>
+
+</body>
+</html>

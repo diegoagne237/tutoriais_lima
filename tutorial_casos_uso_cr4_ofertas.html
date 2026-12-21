@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casos de Uso CR4 - Ofertas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F7F5;
+    --ink:#16202B;
+    --ink-soft:#4A5563;
+    --navy:#123A5C;
+    --ochre:#C77D2E;
+    --green:#2D9E6B;
+    --orange:#FF6800;
+    --amber-bg:#FEF3C7;
+    --amber-ink:#92400E;
+    --blue-bg:#EFF6FF;
+    --blue-ink:#1D4ED8;
+    --red-bg:#FEE2E2;
+    --red-ink:#B91C1C;
+    --line:#D8DCE3;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;line-height:1.6;font-size:15px;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;color:var(--navy);}
+  .mono{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.01em;}
+  a{color:var(--navy);}
+
+  .progress-bar{position:sticky;top:0;z-index:5;background:rgba(246,247,245,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 8vw;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-soft);}
+  .progress-bar .dot{width:6px;height:6px;border-radius:50%;background:var(--navy);flex-shrink:0;}
+
+  .hero{position:relative;padding:64px 8vw 56px;background-image:radial-gradient(circle, #DDE1E8 1.5px, transparent 1.5px);background-size:26px 26px;border-bottom:1px solid var(--line);}
+  .hero-inner{max-width:920px;margin:0 auto;}
+  .hero-kicker{font-size:14px;color:var(--ink-soft);margin-bottom:16px;}
+  .hero h1{font-size:36px;font-weight:700;line-height:1.18;max-width:20ch;}
+  .hero p.lead{font-size:16.5px;color:var(--ink-soft);max-width:58ch;margin-top:18px;}
+
+  .trail-preview{margin-top:40px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 30px 22px;box-shadow:0 1px 2px rgba(18,58,92,.06);}
+  .trail-preview-label{font-size:12px;color:var(--ink-soft);margin-bottom:14px;}
+  svg.previewsvg{width:100%;height:auto;display:block;}
+
+  .panorama{max-width:920px;margin:56px auto 0;padding:0 8vw;}
+  .panorama h2{font-size:21px;margin-bottom:8px;}
+  .panorama p.sub{color:var(--ink-soft);font-size:14.5px;margin:0 0 24px;max-width:60ch;}
+  .phase-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+  @media (max-width:900px){.phase-row{grid-template-columns:1fr 1fr 1fr;}}
+  @media (max-width:560px){.phase-row{grid-template-columns:1fr 1fr;}}
+  .phase{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:16px 14px;}
+  .phase .pnum{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;margin-bottom:10px;}
+  .phase .ptitle{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;}
+  .phase .pdesc{font-size:12.5px;color:var(--ink-soft);line-height:1.45;}
+
+  .trail{max-width:920px;margin:64px auto 0;padding:0 8vw 40px;position:relative;}
+  .trail-line{position:absolute;left:calc(8vw + 21px);top:8px;bottom:24px;width:2px;background:repeating-linear-gradient(to bottom, var(--navy) 0 6px, transparent 6px 12px);}
+  .stop{position:relative;padding-left:64px;margin-bottom:50px;}
+  .stop:last-child{margin-bottom:0;}
+  .stop-marker{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;border:4px solid var(--paper);box-shadow:0 0 0 1px var(--navy);z-index:1;}
+  .stop-marker.novo{background:var(--ochre);}
+  .stop-eyebrow{font-size:11.5px;color:var(--ink-soft);margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+  .tag-novo{font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:600;color:#fff;background:var(--ochre);border-radius:10px;padding:1px 7px;}
+  .stop-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px 24px;}
+  .stop-card h3{font-size:19px;margin-bottom:12px;}
+  .stop-card p{font-size:14.5px;color:var(--ink-soft);margin:0 0 12px;}
+  .stop-card p:last-child{margin-bottom:0;}
+  .stop-card ol,.stop-card ul{margin:0 0 14px;padding-left:20px;}
+  .stop-card li{font-size:14.5px;color:var(--ink);margin-bottom:8px;line-height:1.5;}
+  .stop-card li:last-child{margin-bottom:0;}
+  .stop-card li b{color:var(--navy);}
+  .stop-card h4{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--ink);margin:16px 0 8px;}
+
+  .callout{display:flex;gap:10px;border-radius:8px;padding:12px 14px;font-size:13.5px;margin-top:14px;}
+  .callout b{font-weight:600;}
+  .callout.alert{background:var(--amber-bg);color:var(--amber-ink);border:1px solid #F3E0B0;}
+  .callout.info{background:var(--blue-bg);color:var(--blue-ink);border:1px solid #C7DDFB;}
+  .callout.danger{background:var(--red-bg);color:var(--red-ink);border:1px solid #F5B8B8;}
+  .callout .ctag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;flex-shrink:0;padding-top:1.5px;}
+
+  .codeblock{background:#16202B;color:#DCE3EA;border-radius:8px;padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.7;margin:10px 0 14px;overflow-x:auto;white-space:pre;}
+  .codeblock .warn{color:#FBBF24;}
+
+  .kbd{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:#EEF0F3;border:1px solid var(--line);border-radius:5px;padding:1px 6px;}
+
+  .pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:5px 12px 5px 6px;font-size:12.5px;background:#fff;}
+  .pill .swatch{width:16px;height:16px;border-radius:4px;flex-shrink:0;}
+
+  .mini-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 14px;}
+  .mini-table th,.mini-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);}
+  .mini-table th{color:var(--ink-soft);font-weight:600;font-size:12px;text-transform:none;}
+  .mini-table td{color:var(--ink);vertical-align:top;}
+  .mini-table td.err{color:var(--red-ink);font-weight:500;white-space:nowrap;}
+
+  /* espaço reservado pra print */
+  .shot-img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:14px;display:block;}
+  .screenshot-slot{display:none;gap:12px;align-items:flex-start;border:1.5px dashed var(--line);border-radius:10px;padding:14px 16px;margin-top:14px;background:#FAFBFB;}
+  .screenshot-slot-icon{font-size:20px;flex-shrink:0;opacity:.5;line-height:1;}
+  .screenshot-slot-name{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--navy);font-weight:600;margin-bottom:3px;}
+  .screenshot-slot-desc{font-size:12.5px;color:var(--ink-soft);}
+
+  .checkpoint{max-width:920px;margin:8px auto 80px;padding:0 8vw;}
+  .checkpoint-card{background:var(--navy);color:#fff;border-radius:14px;padding:34px 34px 30px;}
+  .checkpoint-card h2{color:#fff;font-size:22px;margin-bottom:6px;}
+  .checkpoint-card p.sub{color:#C7D6E3;font-size:14px;margin:0 0 22px;}
+  .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;}
+  @media (max-width:700px){.check-grid{grid-template-columns:1fr;}}
+  .check-item{display:flex;gap:10px;font-size:13.5px;color:#EAF0F6;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12);}
+  .check-item .num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ochre);flex-shrink:0;width:18px;}
+
+  .errors-card{max-width:920px;margin:0 auto 8px;padding:0 8vw;}
+  .errors-inner{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px 26px;}
+  .errors-inner h3{font-size:18px;margin-bottom:4px;}
+  .errors-inner p.sub{color:var(--ink-soft);font-size:13.5px;margin:0 0 14px;}
+
+  footer{text-align:center;font-size:12.5px;color:var(--ink-soft);padding:0 0 60px;}
+
+  .go-btn{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;text-decoration:none;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14.5px;padding:12px 20px;border-radius:10px;margin-top:16px;transition:background .15s,transform .15s;}
+  .go-btn:hover{background:#0E2C45;transform:translateY(-1px);}
+  .go-btn .arrow{font-family:'Inter',sans-serif;transition:transform .15s;}
+  .go-btn:hover .arrow{transform:translateX(3px);}
+  .type-chip-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px;}
+  .type-chip{border:1px solid var(--line);background:#F4F5F7;border-radius:20px;padding:6px 14px;font-size:12.5px;color:var(--ink-soft);}
+  .type-chip b{color:var(--ink);font-weight:600;}
+
+  /* menu de etapas */
+  html{scroll-behavior:smooth;}
+  .progress-bar{justify-content:space-between;flex-wrap:wrap;row-gap:8px;}
+  .pb-title{display:flex;align-items:center;gap:10px;}
+  .stage-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%;}
+  .stage-nav::-webkit-scrollbar{display:none;}
+  .stage-nav a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;color:var(--ink-soft);font-size:12.5px;font-weight:500;padding:4px 10px 4px 5px;border:1px solid var(--line);border-radius:20px;background:#fff;transition:background .15s,color .15s,border-color .15s;}
+  .stage-nav a .sn{width:18px;height:18px;border-radius:50%;background:#EEF0F3;color:var(--navy);font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+  .stage-nav a.nav-check{padding-left:10px;}
+  .stage-nav a:hover{border-color:var(--navy);color:var(--navy);}
+  .stage-nav a.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .stage-nav a.active .sn{background:#fff;}
+  .stop,.checkpoint{scroll-margin-top:72px;}
+  .phase-anchor{position:absolute;top:0;scroll-margin-top:72px;}
+  @media (max-width:760px){.stop,.checkpoint,.phase-anchor{scroll-margin-top:100px;}}
+  a.phase{display:block;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s;}
+  a.phase:hover{border-color:var(--navy);box-shadow:0 4px 14px rgba(18,58,92,.10);transform:translateY(-1px);}
+
+  /* checklist com links */
+  a.check-item{text-decoration:none;align-items:baseline;transition:color .15s;}
+  a.check-item .go{margin-left:auto;padding-left:10px;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#8FA8BF;white-space:nowrap;}
+  a.check-item:hover{color:#fff;}
+  a.check-item:hover .go{color:var(--ochre);}
+  .stop:target .stop-card{animation:flash 1.6s ease-out;}
+  @keyframes flash{0%{box-shadow:0 0 0 3px var(--ochre);}100%{box-shadow:0 0 0 3px transparent;}}
+
+  /* modal de imagem */
+  .shot-img{cursor:zoom-in;transition:box-shadow .15s;}
+  .shot-img:hover{box-shadow:0 6px 20px rgba(18,58,92,.14);}
+  .lightbox{position:fixed;inset:0;z-index:100;background:rgba(10,18,28,.86);display:none;align-items:center;justify-content:center;padding:3vh 3vw;cursor:zoom-out;}
+  .lightbox.open{display:flex;animation:fade .15s ease-out;}
+  .lightbox img{max-width:94vw;max-height:94vh;width:auto;height:auto;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#fff;}
+  .lightbox-close{position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1;cursor:pointer;}
+  .lightbox-close:hover{background:rgba(255,255,255,.26);}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  body.no-scroll{overflow:hidden;}
+  @media (max-width:600px){
+    .progress-bar{padding:8px 16px;}
+    .pb-title{display:none;}
+    .stage-nav{gap:4px;}
+    .stage-nav a{font-size:11.5px;padding:3px 8px 3px 4px;gap:4px;}
+    .stage-nav a.nav-check{padding-left:8px;}
+    .stop,.checkpoint,.phase-anchor{scroll-margin-top:60px;}
+    .mini-table td.err{white-space:normal;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="progress-bar">
+    <div class="pb-title"><div class="dot"></div> Guia Casos de Uso CR4 · Ofertas</div>
+    <nav class="stage-nav" aria-label="Etapas">
+      <a href="#etapa-1" data-stage="1"><span class="sn">1</span>Bases</a>
+      <a href="#etapa-2" data-stage="2"><span class="sn">2</span>MC</a>
+      <a href="#etapa-3" data-stage="3"><span class="sn">3</span>Email</a>
+      <a href="#etapa-4" data-stage="4"><span class="sn">4</span>Disparar</a>
+      <a href="#checklist" class="nav-check">Checklist</a>
+    </nav>
+  </div>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-kicker">Operação · Casos de Uso CR4 · guia completo</div>
+      <h1>Do material do Carrefour ao disparo agendado do email de ofertas</h1>
+      <p class="lead">O Carrefour manda o HTML do email e as bases de CPF. Daqui até o envio agendado são quatro etapas: tratar as bases, atualizar o Marketing Cloud, montar o email dentro do nosso padrão e disparar com as exclusões certas.</p>
+
+      <div class="trail-preview">
+        <div class="trail-preview-label">O caminho que você vai percorrer</div>
+        <svg class="previewsvg" viewBox="0 0 800 130" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker></defs>
+          <path d="M 60 65 C 120 65, 120 40, 190 40" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M 230 40 C 300 40, 300 65, 360 65" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M 400 65 C 460 65, 460 90, 530 90" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M 570 90 C 640 90, 640 65, 700 65" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+          <circle cx="40" cy="65" r="20" fill="#2D9E6B"/><text x="40" y="69" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="8.5" font-weight="600">CSV</text>
+          <rect x="190" y="20" width="40" height="40" rx="8" fill="#1D4ED8"/><text x="210" y="44" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="8.5" font-weight="600">CPF</text>
+          <rect x="360" y="45" width="40" height="40" rx="8" fill="#123A5C"/><text x="380" y="69" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="8" font-weight="600">AUTO</text>
+          <rect x="530" y="70" width="40" height="40" rx="8" fill="#FF6800"/><text x="550" y="94" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="8" font-weight="600">HTML</text>
+          <circle cx="720" cy="65" r="20" fill="#0E7C77"/><text x="720" y="69" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="8" font-weight="600">SEND</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="panorama">
+    <h2>As 4 grandes etapas</h2>
+    <p class="sub">O guia segue essas quatro fases. As paradas da trilha detalham cada uma.</p>
+    <div class="phase-row" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">
+      <a class="phase" href="#etapa-1"><div class="pnum">1</div><div class="ptitle">Tratar as bases</div><div class="pdesc">Receber o material do Carrefour e completar os CPFs com zeros.</div></a>
+      <a class="phase" href="#etapa-2"><div class="pnum">2</div><div class="ptitle">Atualizar no MC</div><div class="pdesc">Limpar, importar e rodar a automação que cruza com a base única.</div></a>
+      <a class="phase" href="#etapa-3"><div class="pnum">3</div><div class="ptitle">Montar o email</div><div class="pdesc">Duplicar, nomear, colar o HTML e ajustar saudação e botões.</div></a>
+      <a class="phase" href="#etapa-4"><div class="pnum">4</div><div class="ptitle">Disparar</div><div class="pdesc">Audiência, exclusões obrigatórias e agendamento.</div></a>
+    </div>
+  </section>
+
+  <section class="trail">
+    <div class="trail-line"></div>
+
+    <div class="stop" id="parada-1"><span class="phase-anchor" id="etapa-1"></span>
+      <div class="stop-marker">1</div>
+      <div class="stop-eyebrow">Tratar as bases</div>
+      <div class="stop-card">
+        <h3>Receber o material do Carrefour</h3>
+        <p>O Carrefour manda por email o material de cada caso de uso: o <b>HTML do email de ofertas</b>, um ou dois <b>arquivos de base</b> (CSV com uma coluna de CPF, uma base de inativos e às vezes uma de ativos) e, no corpo da mensagem, o <b>assunto e o pré-header</b> da campanha.</p>
+        <ol>
+          <li>Abra o email encaminhado (no exemplo, "Casos de uso CR4 e ATC")</li>
+          <li>Baixe os anexos para a pasta de Downloads</li>
+          <li>Anote o assunto e o pré-header que vêm no texto do email. Você vai usar os dois na parada 11</li>
+          <li>Confira se o HTML veio completo e se tem a quantidade de bases esperada (uma ou duas)</li>
+        </ol>
+        <div class="callout info"><span class="ctag">dica</span><span>Se vier só a base de inativos, o fluxo inteiro vale só para ela. Onde o tutorial falar em "as duas bases", repita o mesmo passo para a base de ativos quando ela existir.</span></div>
+        <img class="shot-img" src="imgs/c01-email-material.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c01-email-material.png</div><div class="screenshot-slot-desc">Print do email encaminhado com os dois anexos (HTML e CSV da base) e o trecho com assunto e pré-header.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-2">
+      <div class="stop-marker">2</div>
+      <div class="stop-eyebrow">Tratar as bases</div>
+      <div class="stop-card">
+        <h3>Completar os CPFs com zeros à esquerda</h3>
+        <p>O arquivo de base tem uma coluna só, com o CPF dos clientes. Parte dos CPFs vem sem os zeros à esquerda (por exemplo, <span class="mono">8966417914</span> em vez de <span class="mono">08966417914</span>), e assim o cruzamento com a base única falha. A correção é feita numa planilha do Google chamada <b>AJUSTE DE CPFs</b>.</p>
+        <ol>
+          <li>Abra o arquivo da base e selecione toda a coluna de CPFs</li>
+          <li>Copie e cole na <b>coluna A</b> da planilha AJUSTE DE CPFs, a partir da linha 2 (a linha 1 tem o cabeçalho <span class="mono">cpf</span>)</li>
+          <li>Na célula <b>B2</b>, use a fórmula abaixo, que completa com zeros até 11 dígitos</li>
+          <li>Arraste a fórmula até a última linha preenchida da coluna A</li>
+        </ol>
+        <div class="codeblock">=IF(LEN(TEXT(A2;"0"))&lt;11;REPT("0";11-LEN(TEXT(A2;"0")))&amp;TEXT(A2;"0");TEXT(A2;"0"))</div>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Confira se a coluna B foi até o <b>fim</b>. No vídeo a fórmula tinha parado antes da última linha e foi preciso arrastar de novo. Role até o final e compare com a última linha da coluna A.</span></div>
+        <div class="callout info"><span class="ctag">separador</span><span>Se a planilha estiver em português (Brasil), o separador de argumentos é ponto e vírgula, como na fórmula acima. Em planilha em inglês, troque por vírgula.</span></div>
+
+        <img class="shot-img" src="imgs/c02-planilha-zeros.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c02-planilha-zeros.png</div><div class="screenshot-slot-desc">Print da planilha AJUSTE DE CPFs com a coluna A original e a coluna B já com os zeros à esquerda.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-3">
+      <div class="stop-marker">3</div>
+      <div class="stop-eyebrow">Tratar as bases</div>
+      <div class="stop-card">
+        <h3>Colar o resultado de volta no arquivo da base</h3>
+        <p>Com a coluna B conferida, o resultado volta para o arquivo original.</p>
+        <ol>
+          <li>Selecione toda a coluna B e copie</li>
+          <li>Abra o arquivo da base (o CSV baixado), selecione tudo e cole no lugar do conteúdo antigo</li>
+          <li>Salve com o <b>mesmo nome</b> e feche</li>
+        </ol>
+        <div class="callout info"><span class="ctag">dica</span><span>Anote o total de linhas do arquivo (no bloco de notas aparece no rodapé). Ele serve de referência para comparar com a contagem que entra no MC na parada 5.</span></div>
+        <img class="shot-img" src="imgs/c03-arquivo-salvo.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c03-arquivo-salvo.png</div><div class="screenshot-slot-desc">Print do arquivo de base aberto no bloco de notas com os CPFs de 11 dígitos e o total de linhas no rodapé.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-4"><span class="phase-anchor" id="etapa-2"></span>
+      <div class="stop-marker">4</div>
+      <div class="stop-eyebrow">Atualizar as bases no MC</div>
+      <div class="stop-card">
+        <h3>Abrir a base de cadastro no Contact Builder</h3>
+        <p>No Marketing Cloud, as bases do caso de uso ficam em uma pasta própria dentro das Data Extensions.</p>
+        <ol>
+          <li>Abra o <b>Contact Builder</b> e clique na aba <b>Data Extensions</b></li>
+          <li>Navegue até <b>Data Extensions → Bases → Outras Bases</b></li>
+          <li>Procure a base <span class="mono">base_cpf_CR4_inativos</span> (tudo em minúsculo). Para ativos, <span class="mono">base_cpf_CR4_ativos</span></li>
+          <li>Abra a base e clique na aba <b>Records</b></li>
+        </ol>
+        <table class="mini-table">
+          <tr><th>Base</th><th>Para que serve</th></tr>
+          <tr><td class="mono">base_cpf_CR4_inativos</td><td>Recebe só o CPF dos inativos que o Carrefour mandou. Colunas: <span class="mono">cpf</span> e <span class="mono">data_carga</span></td></tr>
+          <tr><td class="mono">base_cpf_CR4_ativos</td><td>Mesma função, para os ativos</td></tr>
+        </table>
+        <div class="callout info"><span class="ctag">dica</span><span>Essas bases com nome em minúsculo são só de entrada, não são enviáveis (a coluna <b>Sendable</b> aparece como <b>No</b>). A base de disparo de verdade tem iniciais maiúsculas e é preenchida mais adiante, na parada 7.</span></div>
+        <img class="shot-img" src="imgs/c04-data-extensions.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c04-data-extensions.png</div><div class="screenshot-slot-desc">Print da lista de Data Extensions em Bases → Outras Bases com as quatro bases do CR4 visíveis.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-5">
+      <div class="stop-marker">5</div>
+      <div class="stop-eyebrow">Atualizar as bases no MC</div>
+      <div class="stop-card">
+        <h3>Limpar a base antiga e importar a nova</h3>
+        <p>A base ainda tem os dados do envio anterior, então ela é esvaziada antes de receber a nova.</p>
+        <h4>Limpar</h4>
+        <ol>
+          <li>Com a base aberta em <b>Records</b>, clique em <b>Clear Records</b></li>
+          <li>Na janela de confirmação, confira o nome da base e o total de itens, e clique em <b>Confirm</b></li>
+        </ol>
+        <h4>Importar</h4>
+        <ol>
+          <li>Clique em <b>Import</b></li>
+          <li>Em <b>Upload File</b>, escolha o arquivo do computador (o CSV já com os zeros)</li>
+          <li>Delimiter: <b>Comma</b></li>
+          <li>Import type: <b>Overwrite</b>, para garantir que nada do envio anterior fique para trás</li>
+          <li>Clique em <b>Next</b>. O mapeamento reconhece sozinho a coluna única de CPF e registra a data da carga em <span class="mono">data_carga</span></li>
+          <li>Clique em <b>Next</b> e depois em <b>Finish</b></li>
+        </ol>
+        <div class="callout info"><span class="ctag">dica</span><span>A tela pode mostrar que o upload ainda está em andamento, mas dá para finalizar e seguir. A atualização leva poucos segundos. Para conferir, volte na lista de bases e veja o <b>Record Count</b>: deve bater com o total de linhas do arquivo.</span></div>
+        <div class="callout alert"><span class="ctag">se tiver duas bases</span><span>Repita limpar e importar também na base de ativos, com o arquivo de ativos.</span></div>
+        <img class="shot-img" src="imgs/c05-importar-base.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c05-importar-base.png</div><div class="screenshot-slot-desc">Print da janela "Import Into Data Extension" com o CSV selecionado, delimiter Comma e Import type Overwrite.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-6">
+      <div class="stop-marker">6</div>
+      <div class="stop-eyebrow">Atualizar as bases no MC</div>
+      <div class="stop-card">
+        <h3>Limpar as bases de envio</h3>
+        <p>As bases de envio são as que de fato recebem o disparo. Elas também guardam os dados da campanha anterior e precisam ser esvaziadas antes de serem preenchidas de novo.</p>
+        <ol>
+          <li>Ainda em <b>Bases → Outras Bases</b>, abra <span class="mono">CR4_CasoDeUso_Inativos</span> (iniciais em maiúsculo)</li>
+          <li>Em <b>Records</b>, clique em <b>Clear Records</b> e confirme</li>
+          <li>Se houver base de ativos, faça o mesmo em <span class="mono">CR4_CasoDeUso_Ativos</span></li>
+        </ol>
+        <table class="mini-table">
+          <tr><th>Base</th><th>Papel</th></tr>
+          <tr><td class="mono">CR4_CasoDeUso_Inativos</td><td>Base de envio dos inativos. É a que vai no disparo. <b>Sendable: Yes</b></td></tr>
+          <tr><td class="mono">CR4_CasoDeUso_Ativos</td><td>Base de envio dos ativos. <b>Sendable: Yes</b></td></tr>
+        </table>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Limpe a base de envio <b>antes</b> de rodar a automação da próxima parada. Se ela rodar com dados antigos ainda lá, o disparo pode incluir contatos da campanha passada.</span></div>
+        <img class="shot-img" src="imgs/c06-limpar-base-envio.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c06-limpar-base-envio.png</div><div class="screenshot-slot-desc">Print da base CR4_CasoDeUso_Inativos aberta em Records com a janela de confirmação do Clear Records.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-7">
+      <div class="stop-marker">7</div>
+      <div class="stop-eyebrow">Atualizar as bases no MC</div>
+      <div class="stop-card">
+        <h3>Rodar a automação que cruza o CPF com a base única</h3>
+        <p>Os CPFs que o Carrefour mandou ainda não são contatos prontos para envio. Uma automação procura cada CPF na base única do Atacadão e traz email, telefone e os demais atributos para a base de envio. Ela já existe pronta, só precisa ser executada.</p>
+        <ol>
+          <li>Abra o <b>Journey Builder → Automation Studio</b></li>
+          <li>Procure a automação <span class="mono">cpf_para_subkey</span> e abra</li>
+          <li>Vá na aba <b>Workflow</b>. Ela tem duas etapas, cada uma com uma consulta SQL</li>
+          <li>Marque a caixinha do step que quer rodar</li>
+          <li>Clique em <b>Run Once</b> (canto superior direito) e depois em <b>Run</b>. A janela de confirmação permite colocar um email para receber aviso de término</li>
+        </ol>
+        <table class="mini-table">
+          <tr><th>Step</th><th>Consulta SQL</th><th>Rodar quando</th></tr>
+          <tr><td>1</td><td class="mono">refresh_cpf_para_subkey_ativos</td><td>houver base de ativos</td></tr>
+          <tr><td>2</td><td class="mono">refresh_cpf_para_subkey_inativos</td><td>houver base de inativos</td></tr>
+        </table>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Selecione só o step da base que você atualizou. Se foram as duas bases, marque os dois steps. No exemplo do vídeo havia só inativos, então só o step 2 foi marcado.</span></div>
+        <div class="callout info"><span class="ctag">dica</span><span>A tela não atualiza o status sozinha. Troque de aba e volte, ou recarregue, para ver quando a automação passar de rodando para concluída. Quando termina, o step executado aparece com o check verde e o campo <b>Last run</b> mostra a data e hora.</span></div>
+        <img class="shot-img" src="imgs/c07-automacao-workflow.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c07-automacao-workflow.png</div><div class="screenshot-slot-desc">Print da automação cpf_para_subkey na aba Workflow com os dois steps e o step 2 marcado.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-8">
+      <div class="stop-marker">8</div>
+      <div class="stop-eyebrow">Atualizar as bases no MC</div>
+      <div class="stop-card">
+        <h3>Conferir a base de envio preenchida</h3>
+        <p>Quando a automação conclui, a base de envio já está preenchida com os contatos encontrados.</p>
+        <ol>
+          <li>Volte em <b>Contact Builder → Data Extensions → Bases → Outras Bases</b></li>
+          <li>Confira o <b>Record Count</b> de <span class="mono">CR4_CasoDeUso_Inativos</span> (e Ativos, se for o caso)</li>
+        </ol>
+        <div class="callout info"><span class="ctag">por que o número é menor</span><span>O total na base de envio sempre sai <b>menor</b> que o número de CPFs enviados pelo Carrefour. Parte dos CPFs não existe na nossa base de contatos e fica de fora do disparo. No exemplo do vídeo, 40.780 CPFs viraram 37.906 contatos.</span></div>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Se a contagem vier zerada, a automação não rodou o step certo ou deu erro. Volte na parada 7, confira o status e rode de novo.</span></div>
+        <img class="shot-img" src="imgs/c08-base-envio-preenchida.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c08-base-envio-preenchida.png</div><div class="screenshot-slot-desc">Print da lista de bases com o Record Count de CR4_CasoDeUso_Inativos destacado.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-9"><span class="phase-anchor" id="etapa-3"></span>
+      <div class="stop-marker">9</div>
+      <div class="stop-eyebrow">Montar o email</div>
+      <div class="stop-card">
+        <h3>Criar a pasta do mês e duplicar o email anterior</h3>
+        <p>Cada mês tem sua pasta própria dentro do Content Builder, e o email novo parte sempre de uma cópia do anterior, para manter o padrão.</p>
+        <ol>
+          <li>Abra o <b>Content Builder</b> e navegue até <b>2026 → [mês do disparo] → Caso de Uso - CR4</b></li>
+          <li>Se a pasta do mês ainda não existir, crie uma com esse nome</li>
+          <li>Abra a pasta do mês anterior e localize o último email</li>
+          <li>Clique na seta ao lado do email e escolha <b>Duplicate</b></li>
+          <li>Mova a cópia para a pasta do mês atual</li>
+        </ol>
+        <div class="callout info"><span class="ctag">dica</span><span>A pasta do mês anterior mostra como o padrão é montado. No exemplo, a pasta de setembro tem os emails de ativos e inativos das campanhas anteriores.</span></div>
+        <img class="shot-img" src="imgs/c09-pasta-content-builder.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c09-pasta-content-builder.png</div><div class="screenshot-slot-desc">Print do Content Builder na pasta 2026 → 10 → Caso de Uso - CR4 (ou a pasta do mês anterior com os emails listados).</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-10">
+      <div class="stop-marker">10</div>
+      <div class="stop-eyebrow">Montar o email</div>
+      <div class="stop-card">
+        <h3>Nomear o email com a data do disparo</h3>
+        <p>O nome do email segue um padrão fixo, que ajuda a achar a campanha depois e na hora de montar o disparo.</p>
+        <table class="mini-table">
+          <tr><th>Parte</th><th>Significado</th></tr>
+          <tr><td class="mono">ofertas_cr4_</td><td>Prefixo fixo do caso de uso</td></tr>
+          <tr><td class="mono">DDMM</td><td>Data do disparo. Exemplo: <span class="mono">1010</span> para 10 de outubro</td></tr>
+          <tr><td class="mono">_in</td><td>Email para a base de <b>inativos</b></td></tr>
+          <tr><td class="mono">_at</td><td>Email para a base de <b>ativos</b></td></tr>
+        </table>
+        <p>Exemplo completo: <span class="mono">ofertas_cr4_1010_in</span>.</p>
+        <ol>
+          <li>Abra a cópia do email e vá em <b>Properties</b></li>
+          <li>Troque o nome pelo novo padrão com a data do disparo</li>
+          <li>Salve</li>
+        </ol>
+        <div class="callout info"><span class="ctag">dica</span><span>Quando são duas bases, são criados <b>dois emails</b> com nomes diferentes (<span class="mono">_in</span> e <span class="mono">_at</span>), um para cada disparo. Assim os resultados ficam separados no acompanhamento. Com uma base só, crie apenas o email dela.</span></div>
+        <img class="shot-img" src="imgs/c10-nome-email.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c10-nome-email.png</div><div class="screenshot-slot-desc">Print da lista de emails na pasta do mês mostrando o padrão ofertas_cr4_DDMM_in / _at.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-11">
+      <div class="stop-marker">11</div>
+      <div class="stop-eyebrow">Montar o email</div>
+      <div class="stop-card">
+        <h3>Preencher assunto e pré-header</h3>
+        <p>O Carrefour informa os dois textos no corpo do email que encaminhou o material.</p>
+        <ol>
+          <li>Volte ao email do Carrefour e localize as linhas <b>Subject</b> e <b>Pré header</b></li>
+          <li>No email do Marketing Cloud, vá em <b>Content</b></li>
+          <li>Cole o texto de assunto no campo <b>Subject</b></li>
+          <li>Cole o texto do pré-header no campo <b>Preheader</b></li>
+        </ol>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Copie o texto exatamente como veio, incluindo emoji, se houver. Qualquer alteração precisa de aprovação do Carrefour.</span></div>
+        <img class="shot-img" src="imgs/c11-assunto-preheader.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c11-assunto-preheader.png</div><div class="screenshot-slot-desc">Print do email aberto no Content Builder com Subject e Preheader preenchidos, ao lado do trecho do email do Carrefour.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-12">
+      <div class="stop-marker">12</div>
+      <div class="stop-eyebrow">Montar o email</div>
+      <div class="stop-card">
+        <h3>Trazer o HTML do Carrefour para dentro do template</h3>
+        <p>O HTML que o Carrefour manda traz código a mais, que não é usado no nosso padrão. O que importa é a partir do bloco de configuração de ofertas em AMPscript.</p>
+        <ol>
+          <li>Abra o HTML recebido em um editor de texto</li>
+          <li>Localize o início do bloco <span class="mono">CONFIGURAÇÃO DAS OFERTAS</span> (o comentário que abre o código de configuração)</li>
+          <li><b>Apague tudo que estiver acima</b> desse ponto no HTML deles</li>
+          <li>No Content Builder, abra o bloco de HTML do email, selecione todo o conteúdo e cole o HTML ajustado no lugar</li>
+        </ol>
+        <h4>Ajustar o nome do cliente (saudação)</h4>
+        <p>No nosso padrão, o primeiro nome do cliente vem pela variável de saudação. Quando o nome existe na base, o email diz "Olá, Nome!". Quando não existe, diz só "Olá!". Essa lógica já está definida no AMP e não precisa ser mexida. O que muda é o marcador de nome que o HTML do Carrefour traz.</p>
+        <ol>
+          <li>Procure no HTML colado a parte da saudação, logo abaixo da faixa branca com informações do topo</li>
+          <li>Troque o marcador de nome do Carrefour pela variável <span class="mono">%%=v(@saudacao)=%%</span></li>
+        </ol>
+        <div class="callout info"><span class="ctag">por que existe</span><span>Nem todo contato tem o nome preenchido na base. A variável de saudação evita que o email saia com o nome vazio.</span></div>
+        <img class="shot-img" src="imgs/c12-html-no-template.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c12-html-no-template.png</div><div class="screenshot-slot-desc">Print do editor de HTML do bloco com o código de configuração das ofertas já colado, mostrando o início da CONFIGURAÇÃO DAS OFERTAS.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-13">
+      <div class="stop-marker">13</div>
+      <div class="stop-eyebrow">Montar o email</div>
+      <div class="stop-card">
+        <h3>Ajustar o espaçamento dos botões</h3>
+        <p>O HTML do Carrefour costuma sair com os botões colados no texto. O ajuste é feito direto no código, de forma padronizada.</p>
+        <ol>
+          <li>Ainda no editor de HTML, localize o botão <b>APROVEITE!</b> (marcado pelo comentário <span class="mono">&lt;!-- Botão CTA --&gt;</span>)</li>
+          <li>Na tag da tabela do botão, adicione um <span class="mono">style</span> com <span class="mono">padding</span> de 20 pixels</li>
+          <li>Faça o mesmo no botão <b>BAIXE O APP CARREFOUR</b>, que fica na tabela logo abaixo</li>
+          <li>Clique em <b>Done Editing</b> e depois em <b>Save</b></li>
+        </ol>
+        <div class="callout info"><span class="ctag">dica</span><span>Faça sempre o mesmo ajuste, para todos os emails do caso de uso terem o mesmo respiro. Depois de salvar, confira no preview se o espaço entre texto e botão ficou parecido com os emails anteriores.</span></div>
+        <img class="shot-img" src="imgs/c13-padding-botoes.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c13-padding-botoes.png</div><div class="screenshot-slot-desc">Print do código do botão CTA com o style de padding de 20px adicionado, e o botão no preview ao lado.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-14">
+      <div class="stop-marker">14</div>
+      <div class="stop-eyebrow">Montar o email</div>
+      <div class="stop-card">
+        <h3>Testar no Preview e enviar para a base de teste</h3>
+        <p>Antes de qualquer disparo, o email é conferido com dados reais de um contato.</p>
+        <ol>
+          <li>Clique em <b>Preview and Test</b></li>
+          <li>Para o preview, escolha um contato da base de envio que você acabou de gerar: <b>Data Extensions → Bases → Outras Bases → CR4_CasoDeUso_Inativos</b></li>
+          <li>Selecione qualquer contato da lista. A maioria já tem nome preenchido, o que ajuda a testar a saudação</li>
+          <li>Confira nome, imagens, preços, links e botões</li>
+          <li>Envie o teste para a <b>base de teste padrão</b></li>
+        </ol>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Abra o email de teste na caixa de entrada e clique nos botões de verdade. O preview do Marketing Cloud não mostra tudo o que o cliente vai ver.</span></div>
+        <div class="callout info"><span class="ctag">aprovação</span><span>Como o conteúdo é montado pelo próprio Carrefour, normalmente já vem aprovado. Se houver ajuste necessário, ele é feito no mesmo email e o teste é enviado de novo.</span></div>
+        <img class="shot-img" src="imgs/c14-preview-teste.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c14-preview-teste.png</div><div class="screenshot-slot-desc">Print da tela de Preview and Test com o contato selecionado e o email renderizado.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-15"><span class="phase-anchor" id="etapa-4"></span>
+      <div class="stop-marker">15</div>
+      <div class="stop-eyebrow">Disparar</div>
+      <div class="stop-card">
+        <h3>Iniciar o envio e escolher a audiência</h3>
+        <p>Com o email aprovado, o disparo é montado pelo Email Studio.</p>
+        <ol>
+          <li>Em <b>Email Studio → Content</b>, abra a pasta do email e clique na seta ao lado dele</li>
+          <li>Escolha <b>Send</b> e clique em <b>Next</b> nas telas de propriedades</li>
+          <li>Em <b>Select Audience</b>, abra <b>Data Extensions → Bases → Outras Bases</b></li>
+          <li>Localize <span class="mono">CR4_CasoDeUso_Inativos</span> e <b>arraste para a caixa Targeted</b></li>
+        </ol>
+        <div class="callout info"><span class="ctag">dica</span><span>No exemplo, a audiência do disparo ficou com 37.906 contatos. Esse número precisa bater com o Record Count que você viu na parada 8.</span></div>
+        <img class="shot-img" src="imgs/c15-selecionar-audiencia.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c15-selecionar-audiencia.png</div><div class="screenshot-slot-desc">Print da tela Select Audience com a base CR4_CasoDeUso_Inativos já na caixa Targeted.</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-16">
+      <div class="stop-marker">16</div>
+      <div class="stop-eyebrow">Disparar</div>
+      <div class="stop-card">
+        <h3>Excluir o grupo controle e o hard bounce</h3>
+        <p>Toda campanha precisa de duas exclusões. Se faltar qualquer uma, o disparo sai com contatos que não deveriam receber.</p>
+        <table class="mini-table">
+          <tr><th>Exclusão</th><th>Onde encontrar</th></tr>
+          <tr><td><b>Grupo controle</b>: <span class="mono">base_unica_GCU_v2</span></td><td>Procure pelo nome na árvore de Data Extensions (pasta de bases únicas)</td></tr>
+          <tr><td><b>Hard bounce</b>: <span class="mono">ATC_SYS_HARD_BOUNCE_14D_CDP_SYS_HARD_BOU...</span></td><td><b>Shared Data Extensions</b>, na pasta <span class="mono">CDP_SYS_HARD_BOUNCE</span></td></tr>
+        </table>
+        <ol>
+          <li>Localize cada uma dessas bases pelo caminho acima</li>
+          <li>Arraste para a caixa <b>Excluded and Suppressed</b></li>
+          <li>Confirme que a caixa mostra <b>(2)</b> exclusões</li>
+          <li>Mantenha marcado <b>De-duplicate subscribers</b></li>
+          <li>Clique em <b>Next</b></li>
+        </ol>
+        <div class="callout alert"><span class="ctag">atenção</span><span>Confira o contador da caixa Excluded and Suppressed. Com uma só exclusão, uma das duas ficou de fora. Antes de seguir, a tela deve mostrar <b>Targeted (1)</b> e <b>Excluded and Suppressed (2)</b>.</span></div>
+        <div class="callout info"><span class="ctag">mesma regra</span><span>As duas exclusões obrigatórias são as mesmas do <a href="tutorial_disparos.html">Guia de Disparo</a>. O que muda aqui é a base de envio.</span></div>
+        <img class="shot-img" src="imgs/c16-exclusoes.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c16-exclusoes.png</div><div class="screenshot-slot-desc">Print da caixa Excluded and Suppressed com as duas bases listadas (grupo controle e hard bounce) e o contador (2).</div></div></div>
+      </div>
+    </div>
+
+    <div class="stop" id="parada-17">
+      <div class="stop-marker">17</div>
+      <div class="stop-eyebrow">Disparar</div>
+      <div class="stop-card">
+        <h3>Agendar e revisar antes de confirmar</h3>
+        <p>Os envios do caso de uso quase sempre são agendados para a data e hora combinadas com o Carrefour.</p>
+        <ol>
+          <li>Em <b>Configure Delivery</b>, marque o envio como agendado e defina a data e o horário. No exemplo, dia 10 às 16h (fuso de Brasília)</li>
+          <li>Se o horário não foi definido antes, confirme com o Atacadão antes de agendar (no exemplo foi combinado 16h)</li>
+          <li>Clique em <b>Next</b> para chegar em <b>Review and Send</b></li>
+          <li>Confira audiência (Targeted), exclusões (Excluded), assunto, pré-header, remetente e o <b>Send Timing</b></li>
+          <li>Marque a caixa <b>This information is correct and this email is ready to send</b> e clique em <b>Schedule</b></li>
+        </ol>
+        <div class="callout alert"><span class="ctag">atenção</span><span>A tela de revisão é a última chance de corrigir. Leia o <b>Send Timing</b>: ele precisa mostrar a data e a hora certas, no fuso (GMT-03:00) Brasília.</span></div>
+        <div class="callout info"><span class="ctag">duas bases</span><span>Para a base de ativos, repita os passos 15, 16 e 17 com o email <span class="mono">_at</span> e a base <span class="mono">CR4_CasoDeUso_Ativos</span>.</span></div>
+        <img class="shot-img" src="imgs/c17-revisar-agendar.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="screenshot-slot"><div class="screenshot-slot-icon">🖼</div><div class="screenshot-slot-text"><div class="screenshot-slot-name">imgs/c17-revisar-agendar.png</div><div class="screenshot-slot-desc">Print da tela Review and Send com audiência, exclusões e Send Timing visíveis e o botão Schedule.</div></div></div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="errors-card">
+    <div class="errors-inner">
+      <h3>Se algo der errado</h3>
+      <p class="sub">Os problemas mais comuns do fluxo e como resolver.</p>
+      <table class="mini-table">
+        <tr><th>Situação</th><th>O que fazer</th></tr>
+        <tr><td class="err">Contagem da base de envio zerada</td><td>A automação não rodou o step certo ou falhou. Volte na parada 7, confira o status e rode de novo.</td></tr>
+        <tr><td class="err">Base de envio com contatos da campanha passada</td><td>A base não foi limpa antes da automação. Limpe (parada 6) e rode a automação de novo.</td></tr>
+        <tr><td class="err">Número de contatos muito menor que o arquivo</td><td>Esperado: parte dos CPFs não está na base única. Se a diferença for enorme, confira se os CPFs foram completados com zeros (parada 2).</td></tr>
+        <tr><td class="err">Import travado em "uploading"</td><td>Pode finalizar mesmo assim. Confira o Record Count depois de alguns segundos.</td></tr>
+        <tr><td class="err">Saudação aparece vazia ou com o marcador do Carrefour</td><td>O marcador de nome do HTML deles não foi trocado pela variável de saudação (parada 12).</td></tr>
+        <tr><td class="err">Botões colados no texto</td><td>Falta o padding de 20px nos dois botões (parada 13).</td></tr>
+        <tr><td class="err">Excluded and Suppressed com só 1 base</td><td>Falta o grupo controle ou o hard bounce. Adicione a que faltou (parada 16).</td></tr>
+        <tr><td class="err">Horário do disparo errado</td><td>Confira o Send Timing na tela de revisão antes de clicar em Schedule (parada 17).</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="checkpoint" id="checklist">
+    <div class="checkpoint-card">
+      <h2>Checklist rápido de cada disparo</h2>
+      <p class="sub">Depois de fazer o fluxo uma vez, use esta lista como guia nas próximas.</p>
+      <div class="check-grid">
+        <a class="check-item" href="#parada-1"><span class="num">01</span>Baixar o HTML, as bases e anotar assunto e pré-header<span class="go">parada 1 →</span></a>
+        <a class="check-item" href="#parada-2"><span class="num">02</span>Completar os CPFs com zeros e conferir se a fórmula foi até o fim<span class="go">parada 2 →</span></a>
+        <a class="check-item" href="#parada-3"><span class="num">03</span>Salvar o arquivo da base com o mesmo nome<span class="go">parada 3 →</span></a>
+        <a class="check-item" href="#parada-5"><span class="num">04</span>Limpar e importar a base base_cpf_CR4 (Overwrite)<span class="go">parada 5 →</span></a>
+        <a class="check-item" href="#parada-6"><span class="num">05</span>Limpar as bases de envio CR4_CasoDeUso<span class="go">parada 6 →</span></a>
+        <a class="check-item" href="#parada-7"><span class="num">06</span>Rodar a automação cpf_para_subkey, só o step certo<span class="go">parada 7 →</span></a>
+        <a class="check-item" href="#parada-8"><span class="num">07</span>Conferir o Record Count da base de envio<span class="go">parada 8 →</span></a>
+        <a class="check-item" href="#parada-9"><span class="num">08</span>Duplicar o último email para a pasta do mês<span class="go">parada 9 →</span></a>
+        <a class="check-item" href="#parada-10"><span class="num">09</span>Nomear como ofertas_cr4_DDMM_in / _at<span class="go">parada 10 →</span></a>
+        <a class="check-item" href="#parada-11"><span class="num">10</span>Colar assunto e pré-header<span class="go">parada 11 →</span></a>
+        <a class="check-item" href="#parada-12"><span class="num">11</span>Trazer o HTML e ajustar a saudação<span class="go">parada 12 →</span></a>
+        <a class="check-item" href="#parada-13"><span class="num">12</span>Ajustar o padding dos dois botões<span class="go">parada 13 →</span></a>
+        <a class="check-item" href="#parada-14"><span class="num">13</span>Testar no preview e enviar teste<span class="go">parada 14 →</span></a>
+        <a class="check-item" href="#parada-16"><span class="num">14</span>Audiência certa e as duas exclusões (controle e hard bounce)<span class="go">parada 16 →</span></a>
+        <a class="check-item" href="#parada-17"><span class="num">15</span>Conferir Send Timing e agendar<span class="go">parada 17 →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>Dúvidas que este guia não cobre? Volte para quem construiu o fluxo com você.</footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+    <button class="lightbox-close" type="button" aria-label="Fechar">×</button>
+    <img alt="">
+  </div>
+
+<script>
+  // modal das imagens
+  (function(){
+    var lb=document.getElementById('lightbox'), lbImg=lb.querySelector('img');
+    function open(src){lbImg.src=src;lb.classList.add('open');document.body.classList.add('no-scroll');}
+    function close(){lb.classList.remove('open');document.body.classList.remove('no-scroll');lbImg.removeAttribute('src');}
+    document.querySelectorAll('.shot-img').forEach(function(img){
+      img.addEventListener('click',function(){open(img.src);});
+    });
+    lb.addEventListener('click',close);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('open'))close();});
+  })();
+
+  // destaca a etapa atual no menu
+  (function(){
+    var links=document.querySelectorAll('.stage-nav a[data-stage]');
+    var map={'Tratar as bases':'1','Atualizar as bases no MC':'2','Montar o email':'3','Disparar':'4'};
+    var stops=[].slice.call(document.querySelectorAll('.stop'));
+    function update(){
+      var cur=null, y=window.innerHeight*0.35;
+      stops.forEach(function(st){ if(st.getBoundingClientRect().top<y) cur=st; });
+      var stage=null;
+      if(cur && cur.getBoundingClientRect().bottom>0){
+        stage=map[cur.querySelector('.stop-eyebrow').firstChild.textContent.trim()];
+      }
+      links.forEach(function(a){a.classList.toggle('active',a.dataset.stage===stage);});
+    }
+    window.addEventListener('scroll',update,{passive:true});
+    update();
+  })();
+</script>
+
+</body>
+</html>

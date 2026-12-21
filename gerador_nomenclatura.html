@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de Nomenclatura · Atacadão CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F6F7F5;--ink:#16202B;--ink-soft:#4A5563;--navy:#123A5C;--ochre:#C77D2E;--green:#2D9E6B;--line:#D8DCE3;--card:#FFFFFF;--red:#B3382C;--red-light:#FBEAE8;--green-light:#E4F3EB;--warn-bg:#FBF1E2;--warn:#7A4C12;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;line-height:1.6;font-size:15px;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;color:var(--navy);}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .hero{position:relative;padding:56px 8vw 40px;background-image:radial-gradient(circle,#DDE1E8 1.5px,transparent 1.5px);background-size:26px 26px;border-bottom:1px solid var(--line);}
+  .hero-inner{max-width:1080px;margin:0 auto;}
+  .back{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);text-decoration:none;margin-bottom:18px;}
+  .back:hover{color:var(--ochre);}
+  .hero-kicker{font-size:13.5px;color:var(--ink-soft);letter-spacing:.02em;text-transform:uppercase;margin-bottom:14px;font-family:'IBM Plex Mono',monospace;}
+  .hero h1{font-size:38px;font-weight:700;line-height:1.16;max-width:22ch;}
+  .hero p.lead{font-size:16.5px;color:var(--ink-soft);max-width:62ch;margin-top:16px;}
+  .wrap{margin:36px 0 0;padding:0 8vw 70px;} .wrap>*{max-width:1080px;margin-left:auto;margin-right:auto;} .wrap>section.block{margin-bottom:18px;}
+  .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start;}
+  @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+  section.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px;margin-bottom:18px;}
+  .block-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:6px;}
+  .block-head h2{font-size:19px;font-weight:600;} .count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);}
+  .field{margin-bottom:18px;} .field:last-child{margin-bottom:0;}
+  .lbl{display:flex;justify-content:space-between;align-items:baseline;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);font-weight:500;margin-bottom:7px;}
+  .lbl em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:400;}
+  .hint{font-size:12.5px;color:var(--ink-soft);margin-top:6px;line-height:1.45;}
+  select,input[type=text],input[type=date]{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%;color:var(--ink);}
+  select:focus,input:focus{outline:2px solid rgba(18,58,92,.25);border-color:var(--navy);}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;}
+  .seg button,.chip{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer;transition:border-color .15s,color .15s;}
+  .seg button:hover,.chip:hover{border-color:var(--navy);color:var(--navy);}
+  .seg button.on,.chip.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .ufs{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:10px;} @media(max-width:560px){.ufs{grid-template-columns:repeat(6,1fr);}}
+  .ufs .chip{padding:6px 0;text-align:center;font-size:11.5px;border-radius:8px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;} @media(max-width:560px){.row2{grid-template-columns:1fr;}}
+  .result{position:sticky;top:14px;}
+  .namebox{background:var(--navy);color:#fff;border-radius:12px;padding:18px 18px 16px;}
+  .namebox .nm{font-family:'IBM Plex Mono',monospace;font-size:clamp(14px,2vw,17px);font-weight:500;word-break:break-all;line-height:1.55;min-height:26px;}
+  .namebox .tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center;}
+  .btn{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;}
+  .btn:hover{border-color:var(--navy);} .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .namebox .btn{border-color:rgba(255,255,255,.3);background:transparent;color:#fff;} .namebox .btn:hover{border-color:#fff;}
+  .namebox .btn.pri{background:var(--ochre);border-color:var(--ochre);color:#fff;}
+  .badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:.03em;padding:3px 10px;border-radius:10px;background:var(--navy);color:#fff;}
+  .msg{font-size:13px;line-height:1.5;padding:10px 12px;border-radius:10px;margin-top:10px;}
+  .msg.err{background:var(--red-light);color:var(--red);} .msg.warn{background:var(--warn-bg);color:var(--warn);} .msg.good{background:var(--green-light);color:#1d6e49;}
+  .parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .part{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);}
+  .part b{display:block;font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500;}
+  .part span{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;}
+  .chs{display:grid;gap:6px;} .chs .it{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .chs .it code{flex:1;word-break:break-all;} .chs .it button{padding:4px 10px;font-size:11px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;} th{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);}
+  td{padding:9px 6px;border-bottom:1px solid #EEF0F3;vertical-align:middle;} td.n{font-family:'IBM Plex Mono',monospace;word-break:break-all;}
+  .empty{color:var(--ink-soft);font-size:13.5px;padding:6px 0;}
+  .x{border:none;background:none;color:var(--ink-soft);cursor:pointer;font-size:15px;}
+  footer{color:var(--ink-soft);font-size:12px;margin-top:6px;font-family:'IBM Plex Mono',monospace;}
+</style></head>
+<body>
+<section class="hero"><div class="hero-inner">
+  <a class="back" href="index.html">← Tutoriais</a>
+  <div class="hero-kicker">Atacadão · CRM &amp; Performance</div>
+  <h1>Gerador de nomenclatura</h1>
+  <p class="lead">Monta o nome do disparo no padrão oficial (taxonomia v2, a partir de 25/11/2026), já com a data e a categoria que o Gerenciador de Campanhas vai dar para ele.</p>
+</div></section>
+<div class="wrap">
+
+<div class="grid">
+<div>
+<section class="block"><div class="block-head"><h2>Passo a passo</h2></div>
+  <div class="field"><div class="lbl">1 · Canal</div><div class="seg" id="segCanal"></div><div class="hint" id="hintCanal"></div></div>
+
+  <div id="stTipo" class="field"><div class="lbl">2 · Tipo <em>não muda o nome</em></div><div class="seg" id="segTipo"></div></div>
+
+  <div id="stCamp" class="field"><div class="lbl">3 · Nome da campanha</div>
+    <div id="boxOfertas"><select id="selOferta"></select></div>
+    <div id="boxManual" style="margin-top:8px;"><input type="text" id="inCamp" autocomplete="off" placeholder="escreva como quiser, eu ajusto"><div class="hint" id="pvCamp"></div></div>
+  </div>
+
+  <div id="stEtapa" class="field"><div class="lbl">4 · Etapa</div><select id="selEtapa"></select>
+    <div id="boxDesc" style="margin-top:8px;"><input type="text" id="inDesc" autocomplete="off" placeholder="descrição da sustentação (ex: receita bolo)"><div class="hint" id="pvDesc"></div></div></div>
+
+  <div id="stData" class="field"><div class="lbl" id="lblData">Data</div><input type="date" id="inData"><div class="hint" id="pvData"></div></div>
+</section>
+
+<section class="block" id="stQuem"><div class="block-head"><h2>Para quem</h2></div>
+  <div class="row2">
+    <div class="field"><div class="lbl">Público</div><select id="selCli"></select></div>
+    <div class="field"><div class="lbl">Item a mais <em>opcional</em></div><input type="text" id="inExtra" autocomplete="off" placeholder="ex: compradores cerveja"><div class="hint" id="pvExtra"></div></div>
+  </div>
+</section>
+
+<section class="block" id="stOnde"><div class="block-head"><h2>Onde e como</h2></div>
+  <div class="field" id="fPraca"><div class="lbl">Praça</div>
+    <div class="seg" id="segPraca"></div><div class="ufs" id="ufs"></div><div class="hint" id="hintPraca"></div></div>
+  <div class="row2">
+    <div class="field"><div class="lbl">Tipo de loja</div><select id="selLoja"></select></div>
+    <div class="field"><div class="lbl">Filial <em>3 dígitos</em></div><input type="text" id="inFilial" inputmode="numeric" maxlength="3" placeholder="ex: 111" autocomplete="off"></div>
+  </div>
+  <div class="row2">
+    <div class="field"><div class="lbl">Variação <em>opcional</em></div><select id="selVar"></select></div>
+    <div class="field"><div class="lbl">Envio de teste</div><label style="display:flex;gap:8px;align-items:center;font-size:13.5px;padding:9px 0;"><input type="checkbox" id="ckTeste"> prefixo <code>TEST-</code></label></div>
+  </div>
+</section>
+</div>
+
+<div class="result">
+<section class="block"><div class="block-head"><h2>Nome do disparo</h2><span id="tagCat"></span></div>
+  <div class="namebox"><div class="nm" id="outNome">…</div>
+    <div class="tools"><button class="btn pri" id="btnCopy">Copiar nome</button><button class="btn" id="btnAdd">Adicionar à lista</button></div></div>
+  <div id="msgs"></div>
+  <div class="field" style="margin-top:16px;"><div class="lbl">Como o nome foi montado</div><div class="parts" id="parts"></div></div>
+  <div class="field"><div class="lbl">utm_campaign <em>igual em todos os canais</em></div><div class="chs"><div class="it"><code id="outUtm"></code><button class="btn" id="btnUtm">Copiar</button></div></div></div>
+  <div class="field"><div class="lbl">Mesma campanha nos outros canais</div><div class="chs" id="outros"></div></div>
+</section>
+</div>
+</div>
+
+<section class="block"><div class="block-head"><h2>Lista de nomes</h2><span class="count" id="cntLista"></span></div>
+  <div id="lista"></div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;"><button class="btn" id="btnCopyAll">Copiar só os nomes</button><button class="btn" id="btnCopyTsv">Copiar nome + categoria (colar na planilha)</button><button class="btn" id="btnClear">Limpar lista</button></div>
+</section>
+<footer>Validação do padrão: ^[a-z0-9]+(-[a-z0-9]+)*(_[a-z0-9]+(-[a-z0-9]+)*)*$ · categoria calculada pelas mesmas regras do Gerenciador de Campanhas</footer>
+</div>
+
+<script>
+const UFS = new Set("ac al ap am ba ce df es go ma mt ms mg pa pb pr pe pi rj rn rs ro rr sc sp se to".split(" "));
+// <<shared:start>>  (este bloco é copiado para o Gerador de Nomenclatura na montagem)
+// Lista oficial de campanhas da taxonomia v2 (a partir de 25/11/2026) e a categoria de cada uma. tema:true = "campanha-[tema]".
+const V2_CANAIS = ['push','wpp','email','sms','jor'];
+const V2_CAMPANHAS = [
+  { grupo:'Ofertas', id:'ofertao', cat:'OFERTAAAO' }, { grupo:'Ofertas', id:'super-sexta', cat:'OFERTAS' }, { grupo:'Ofertas', id:'super-ofertas', cat:'OFERTAS' },
+  { grupo:'Ofertas', id:'ofertas-arrasadoras', cat:'OFERTAS' }, { grupo:'Ofertas', id:'fim-mes-arrasador', cat:'OFERTAS' }, { grupo:'Ofertas', id:'sabado-arrasador', cat:'OFERTAS' },
+  { grupo:'Ofertas', id:'sabado-parceirao', cat:'OFERTAS' }, { grupo:'Ofertas', id:'sabadao-atacadao', cat:'OFERTAS' }, { grupo:'Ofertas', id:'super-quinta-verde', cat:'QUINTA VERDE' }, { grupo:'Ofertas', id:'dia-parceirao', cat:'OFERTAS' }, { grupo:'Ofertas', id:'data-dupla', cat:'OFERTAS' },
+  { grupo:'Calendário de Marketing', id:'black-november', cat:'BLACK 26' }, { grupo:'Calendário de Marketing', id:'black-week', cat:'BLACK 26' }, { grupo:'Calendário de Marketing', id:'black-friday', cat:'BLACK 26' }, { grupo:'Calendário de Marketing', id:'black-total', cat:'BLACK 26' },
+  { grupo:'Calendário de Marketing', id:'natal', cat:'MARKETING' }, { grupo:'Calendário de Marketing', id:'ano-novo', cat:'MARKETING' }, { grupo:'Calendário de Marketing', id:'carnaval', cat:'MARKETING' }, { grupo:'Calendário de Marketing', id:'pascoa', cat:'MARKETING' },
+  { grupo:'Calendário de Marketing', id:'dia-maes', cat:'MARKETING' }, { grupo:'Calendário de Marketing', id:'dia-pais', cat:'MARKETING' }, { grupo:'Calendário de Marketing', id:'dia-criancas', cat:'MARKETING' }, { grupo:'Calendário de Marketing', id:'arraia', cat:'MARKETING' },
+  { grupo:'Calendário de Marketing', id:'volta-aulas', cat:'MARKETING' }, { grupo:'Calendário de Marketing', id:'aniversario-atacadao', cat:'ANIVERSARIO' }, { grupo:'Calendário de Marketing', id:'semana-comerciante', cat:'MARKETING' },
+  { grupo:'Festivais e parcerias', id:'festival', cat:'MARKETING', tema:'tema do festival (ex: doces-biscoitos)' }, { grupo:'Festivais e parcerias', id:'parceria', cat:'MARKETING', tema:'marca (ex: pampers)' },
+  { grupo:'Comunicados institucionais', id:'comunicado', cat:'OUTRAS', tema:'tema (ex: horario-fim-ano)' },
+  { grupo:'Novas lojas', id:'inauguracao', cat:'NOVA LOJA', tema:'loja (ex: paulista)' },
+  { grupo:'Ciclo de vida', id:'boas-vindas', cat:'CICLO DE VIDA - ECOMM' }, { grupo:'Ciclo de vida', id:'anti-churn', cat:'CICLO DE VIDA - ECOMM' }, { grupo:'Ciclo de vida', id:'reativacao', cat:'CICLO DE VIDA - ECOMM' }, { grupo:'Ciclo de vida', id:'aniversario-cliente', cat:'ANIVERSARIO' },
+  { grupo:'Divulgação do app', id:'app', cat:'APP', tema:'tema (ex: download, cupons)' },
+  { grupo:'Automações (fora da lista oficial)', id:'nps', cat:'NPS' }, { grupo:'Automações (fora da lista oficial)', id:'status-pedido', cat:'PEDIDO VTEX' }, { grupo:'Automações (fora da lista oficial)', id:'carrinho-abandonado', cat:'CARRINHO ABANDONADO' },
+];
+// categoria pela taxonomia v2: pega o campo "campanha" (2º bloco do nome, depois do canal)
+function v2Categoria(n){
+  const m = /^(push|wpp|email|sms|jor)_([a-z0-9]+(?:-[a-z0-9]+)*)(?:_|$)/.exec(n);
+  if(!m) return '';
+  const camp = m[2];
+  const it = V2_CAMPANHAS.find(x => x.tema ? (camp===x.id || camp.startsWith(x.id+'-')) : camp===x.id);
+  return it ? it.cat : '';
+}
+const termina_uf = n => { const p = n.split('_'); return p.length > 1 && UFS.has(p[p.length-1]); };
+const CATEGORY_RULES = [
+  // automações (têm bloco próprio no Painel)
+  { cat:'NPS',                   test:(n)=>/nps/.test(n) },
+  { cat:'CARRINHO ABANDONADO',   test:(n)=>/carrinho/.test(n) },
+  { cat:'PEDIDO VTEX',           test:(n)=>/status/.test(n) },
+  { cat:'CICLO DE VIDA - ECOMM', test:(n)=>/(ac|re)_ecomm/.test(n) },
+  // regras de 16/12
+  { cat:'BLACK 26',               test:(n)=>/black/.test(n) },                                    // black november, black week, black total...
+  { cat:'ANIVERSARIO',           test:(n)=>/aniver|(^|[^a-z])dia_?a([^a-z]|$)/.test(n) },      // prevalece sobre MARKETING
+  { cat:'TRANSVERSALIDADE',      test:(n)=>/carrefour|crf|cr4/.test(n) },
+  // regras de 16/12 (planilha preenchida)
+  { cat:'COMPROU VOLTOU',        test:(n)=>/comprouvoltou/.test(n) },
+  { cat:'RETAIL',                test:(n)=>/super-?sexta/.test(n) && /coca|refri/.test(n) },   // por enquanto só os disparos de 11/12 (coca e refri), email e whatsapp
+  { cat:'QUINTA VERDE',          test:(n)=>/quinta-?verde/.test(n) },
+  { cat:'NOSSO CLUBE',           test:(n)=>/incentivo_acumulo/.test(n) },
+  { cat:'APP',                   test:(n)=>/ofertascopa/.test(n) },
+  { cat:'MARKETING',             test:(n)=>/semanadocomerciante_0_/.test(n) },
+  { cat:'OFERTAS',               test:(n)=>/semanadocomerciante/.test(n) },
+  { cat:'OFERTAS',               test:(n)=>/diaparceirao.*(_off$|oferta)/.test(n) },
+  { cat:'MARKETING',             test:(n)=>/festival|arraia|ofertas_arrasadoras|feriado|amigo_?secreto|dezembrao|dia_dos_pais|semana_dos_pais|mesdamulher|perfumariaelimpeza|boa_do_dia|barretos|push_ofertas_br|sabadao-atacadao/.test(n) },
+  { cat:'OUTRAS',                test:(n)=>/pesquisa|atc_aviso|pagamento_premiado/.test(n) },
+  { cat:'OFERTAS',               test:(n,ch)=>ch==='Email' && termina_uf(n) && !/_\d{8}(_|$)/.test(n) },   // nomes do padrão novo (com data ddmmaaaa) têm a praça no fim em qualquer tipo, então UF no fim não indica oferta                    // UF no fim do nome: oferta, só no email
+  { cat:'MARKETING',             test:(n,ch)=>/_(00|01|02|1|2|3|4|5)(?!\d)/.test(n) || (ch==='Push' && termina_uf(n)) },
+  // regras antigas (só valem se nenhuma de cima bateu)
+  { cat:'APP',                   test:(n)=>/app|aplicativo/.test(n) },
+  { cat:'OFERTAAAO',             test:(n)=>/ofertao|ofertaao|ofertaaao|ofertaaaao/.test(n) },
+  { cat:'OFERTAS',               test:(n)=>/superofertas|supersexta|superfimdemes|ofertasarrasadoras|datadupla|\d+do\d+|sabadaoatacadao/.test(n) },
+  { cat:'NOSSO CLUBE',           test:(n)=>/nossoclube|nosso_clube/.test(n) },
+  { cat:'NOVA LOJA',             test:(n)=>/inauguracao|nova_loja/.test(n) },
+  { cat:'QUINTA VERDE',          test:(n)=>/superquintaverde/.test(n) },
+];
+function categorizeByName(name, channel){
+  const n = String(name||'').toLowerCase().trim(), ch = String(channel||'');
+  for(const r of CATEGORY_RULES){ if(r.test(n, ch)) return r.cat; }
+  return v2Categoria(n);   // nomes no padrão novo que nenhuma regra antiga pegou
+}
+
+const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*(_[a-z0-9]+(-[a-z0-9]+)*)*$/;
+const CANAIS = [{id:'email',label:'E-mail',ch:'Email'},{id:'push',label:'Push',ch:'Push'},{id:'wpp',label:'WhatsApp',ch:'Whatsapp - Marketing'},{id:'jor',label:'Jornada',ch:'Jornada'}];
+const OFERTAS = [['Ofertããão','ofertao'],['Ofertas Arrasadoras','ofertas-arrasadoras'],['Super Sexta','super-sexta'],['Sabadão Atacadão','sabadao-atacadao'],['Data Dupla','data-dupla'],['Dia Parceirão','dia-parceirao']];
+const ETAPAS = [['','Sem etapa'],['00','00 · Teaser'],['01','01 · Pré-lançamento (é amanhã)'],['1','1 · Lançamento'],['2','2 · Sustentação (pede descrição)'],['3','3 · Últimos dias'],['4','4 · Último dia / últimas horas'],['5','5 · Agradecimento']];
+const FAMILIA_OFERTAS = new Set(['OFERTAS','OFERTAAAO','QUINTA VERDE','RETAIL']);
+const STOP = new Set(['festival','especial','e','de','do','da','dos','das']);
+const $ = id => document.getElementById(id);
+const UFLIST = [...UFS].sort();
+const S = { canal:'', tipo:'', praca:'br', ufs:new Set() };
+
+// texto livre -> minúsculas, sem acento, hífen entre palavras, sem festival/especial/e/de/do/da/dos/das
+function slug(s){
+  return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')
+    .split('-').filter(w=>w && !STOP.has(w)).join('-');
+}
+function ddmmaaaa(v){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||''); return m? m[3]+m[2]+m[1] : ''; }
+function hoje(){ const d=new Date(), p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+
+function init(){
+  $('segCanal').innerHTML = CANAIS.map(c=>`<button data-c="${c.id}">${c.label}</button>`).join('');
+  $('segCanal').onclick = e => { const b=e.target.closest('button'); if(!b) return; S.canal=b.dataset.c; render(); };
+  $('segTipo').innerHTML = '<button data-t="ofertas">Ofertas</button><button data-t="marketing">Marketing</button>';
+  $('segTipo').onclick = e => { const b=e.target.closest('button'); if(!b) return; S.tipo=b.dataset.t; render(); };
+  $('selOferta').innerHTML = OFERTAS.map(([l,id])=>`<option value="${id}">${l}</option>`).join('') + '<option value="__outra">Outra (escrever)</option>';
+  $('selEtapa').innerHTML = ETAPAS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  $('selCli').innerHTML = '<option value="">Todos</option><option value="pf">pf</option><option value="pj">pj</option>';
+  $('selLoja').innerHTML = '<option value="">Todas</option><option value="as">as · autosserviço</option><option value="at">at · atacado</option>';
+  $('selVar').innerHTML = '<option value="">Nenhuma</option><option value="rep">rep · repique</option><option value="a">a · teste A/B</option><option value="b">b · teste A/B</option>';
+  $('segPraca').innerHTML = [['br','Brasil inteiro'],['sem','Brasil exceto…'],['ufs','Só estas UFs']].map(([v,l])=>`<button data-p="${v}">${l}</button>`).join('');
+  $('segPraca').onclick = e => { const b=e.target.closest('button'); if(!b) return; S.praca=b.dataset.p; render(); };
+  $('ufs').innerHTML = UFLIST.map(u=>`<button class="chip" data-u="${u}">${u}</button>`).join('');
+  $('ufs').onclick = e => { const b=e.target.closest('button'); if(!b) return; const u=b.dataset.u; S.ufs.has(u)?S.ufs.delete(u):S.ufs.add(u); render(); };
+  $('inData').value = hoje();
+  ['selOferta','inCamp','selEtapa','inDesc','inData','selCli','inExtra','selLoja','selVar','ckTeste'].forEach(id=>$(id).addEventListener('input',render));
+  $('inFilial').addEventListener('input',()=>{ $('inFilial').value=$('inFilial').value.replace(/\D/g,'').slice(0,3); render(); });
+  $('btnCopy').onclick = ()=>copy($('outNome').dataset.nome, $('btnCopy'));
+  $('btnUtm').onclick = ()=>copy($('outUtm').textContent, $('btnUtm'));
+  $('btnAdd').onclick = addLista;
+  $('btnCopyAll').onclick = ()=>copy(lista.map(x=>x.nome).join('\n'), $('btnCopyAll'));
+  $('btnCopyTsv').onclick = ()=>copy(lista.map(x=>x.nome+'\t'+x.cat).join('\n'), $('btnCopyTsv'));
+  $('btnClear').onclick = ()=>{ lista=[]; saveLista(); renderLista(); };
+  try{ lista = JSON.parse(localStorage.getItem('gerador-lista')||'[]'); }catch(e){ lista=[]; }
+  render(); renderLista();
+}
+const mk = () => S.tipo==='marketing', of = () => S.tipo==='ofertas';
+function campanhaId(){
+  if(of() && $('selOferta').value!=='__outra') return $('selOferta').value;
+  return slug($('inCamp').value);
+}
+function pracaStr(){
+  if(of()) return '';   // em Ofertas a praça é incluída automaticamente no fim do nome
+  const u=[...S.ufs].sort();
+  if(S.praca==='br') return 'br';
+  if(S.praca==='sem') return u.length? 'br-sem-'+u.join('-') : '';
+  return u.join('-');
+}
+function build(canalId){
+  const et = mk() ? $('selEtapa').value : '';
+  const etSeg = et ? (et==='2' ? et+(slug($('inDesc').value)? '-'+slug($('inDesc').value) : '') : et) : '';
+  const quem = mk() ? [$('selCli').value, slug($('inExtra').value)].filter(Boolean).join('-') : '';
+  const p = [['canal',canalId,'canal'],['campanha',campanhaId(),'campanha'],['etapa',etSeg,'etapa'],['data',ddmmaaaa($('inData').value),'data'],
+    ['filial',$('inFilial').value,'filial'],['loja',$('selLoja').value,'loja'],['quem',quem,'para quem'],['variacao',$('selVar').value,'variação'],['praca',pracaStr(),'praça']];
+  const ativos = p.filter(x=>x[1]);
+  return { parts:ativos, nome:ativos.map(x=>x[1]).join('_'), utm:ativos.filter(x=>x[0]!=='canal').map(x=>x[1]).join('_') };
+}
+function pv(id, txt){ $(id).textContent = txt ? 'No nome: '+txt : ''; }
+function render(){
+  const pronto1 = !!S.canal, pronto2 = pronto1 && !!S.tipo;
+  document.querySelectorAll('#segCanal button').forEach(b=>b.classList.toggle('on',b.dataset.c===S.canal));
+  document.querySelectorAll('#segTipo button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tipo));
+  document.querySelectorAll('#segPraca button').forEach(b=>b.classList.toggle('on',b.dataset.p===S.praca));
+  $('stTipo').style.display = pronto1?'':'none';
+  ['stCamp','stData'].forEach(id=>$(id).style.display = pronto2?'':'none');
+  $('stEtapa').style.display = pronto2 && mk() ? '' : 'none';
+  $('boxDesc').style.display = mk() && $('selEtapa').value==='2' ? '' : 'none';
+  $('stQuem').style.display = pronto2 && mk() ? '' : 'none';
+  $('stOnde').style.display = pronto2 ? '' : 'none';
+  $('boxOfertas').style.display = of() ? '' : 'none';
+  $('boxManual').style.display = mk() || (of() && $('selOferta').value==='__outra') ? '' : 'none';
+  $('lblData').textContent = 'Data';
+  $('fPraca').style.display = of() ? 'none' : '';
+  $('ufs').style.display = S.praca==='br' ? 'none' : '';
+  document.querySelectorAll('#ufs .chip').forEach(b=>b.classList.toggle('on',S.ufs.has(b.dataset.u)));
+  $('hintPraca').textContent = S.praca==='br' ? 'br = Brasil inteiro, SP incluso.' : S.praca==='sem' ? 'Marque as UFs que ficam de fora. Ex: só SP vira br-sem-sp; várias entram em ordem alfabética (br-sem-mt-sp).' : 'Várias UFs entram em ordem alfabética (mg-rj).';
+  $('hintCanal').textContent = S.canal==='jor' ? 'Jornada: o nome da jornada usa jor_; as mensagens dentro dela usam o canal de cada uma (email_boas-vindas_1_..., push_boas-vindas_2_...).' : '';
+  pv('pvCamp', slug($('inCamp').value)); pv('pvDesc', slug($('inDesc').value)); pv('pvExtra', slug($('inExtra').value)); pv('pvData', ddmmaaaa($('inData').value));
+
+  const cinfo = CANAIS.find(x=>x.id===S.canal) || CANAIS[0];
+  const b = build(S.canal||'canal'), teste = $('ckTeste').checked, nomeFinal = (teste?'TEST-':'')+b.nome;
+  const erros=[], avisos=[];
+  if(!S.canal) erros.push('Escolha o canal.'); else if(!S.tipo) erros.push('Escolha se é Ofertas ou Marketing.');
+  else {
+    if(!campanhaId()) erros.push('Escreva o nome da campanha.');
+    if(!ddmmaaaa($('inData').value)) erros.push('Escolha a data.');
+    if(mk() && $('selEtapa').value==='2' && !slug($('inDesc').value)) erros.push('A etapa 2 (sustentação) precisa de uma descrição.');
+    if(mk() && S.praca!=='br' && !S.ufs.size) erros.push(S.praca==='sem' ? 'Marque pelo menos uma UF que fica de fora.' : 'Marque pelo menos uma UF.');
+    if($('inFilial').value && $('inFilial').value.length!==3) erros.push('A filial tem 3 dígitos (ex: 111).');
+    if(mk() && $('selCli').value==='pf') avisos.push('pf só entra no nome quando houver um envio pj da mesma campanha.');
+    if(b.nome && !NAME_RE.test(b.nome)) erros.push('O nome não passa na validação do padrão (só minúsculas, números, _ e -).');
+  }
+  const catGer = erros.length ? '' : (categorizeByName(b.nome, cinfo.ch) || 'OUTRAS');
+  if(catGer){
+    const famOf = FAMILIA_OFERTAS.has(catGer);
+    if(of() && !famOf) avisos.push(`Você marcou Ofertas, mas o Gerenciador vai classificar como ${catGer}.`);
+    if(mk() && famOf) avisos.push(`Você marcou Marketing, mas o Gerenciador vai classificar como ${catGer} (por causa do nome).`);
+    if(mk() && catGer==='OUTRAS') avisos.push('O Gerenciador não tem regra para esse nome e vai deixar em OUTRAS. Com etapa (00, 01, 1 a 5) ele reconhece como MARKETING.');
+  }
+  $('outNome').textContent = (S.canal && S.tipo) ? nomeFinal : '…'; $('outNome').dataset.nome = nomeFinal;
+  $('tagCat').innerHTML = catGer ? `<span class="badge">${catGer}</span>` : '';
+  $('msgs').innerHTML = erros.map(m=>`<div class="msg err">${m}</div>`).join('') + avisos.map(m=>`<div class="msg warn">${m}</div>`).join('')
+    + (!erros.length ? `<div class="msg good">Nome válido · ${nomeFinal.length} caracteres · categoria no Gerenciador: <b>${catGer}</b></div>` : '');
+  $('btnCopy').disabled = $('btnAdd').disabled = $('btnUtm').disabled = !!erros.length;
+  $('parts').innerHTML = (teste?`<div class="part"><b>TEST-</b><span>teste</span></div>`:'') + b.parts.map(x=>`<div class="part"><b>${x[1]}</b><span>${x[2]}</span></div>`).join('');
+  $('outUtm').textContent = b.utm || '…';
+  $('outros').innerHTML = CANAIS.filter(x=>x.id!==S.canal).map(x=>{ const o=(teste?'TEST-':'')+x.id+'_'+b.utm; return `<div class="it"><code>${o}</code><button class="btn" data-copy="${o}" ${erros.length?'disabled':''}>Copiar</button></div>`; }).join('');
+  $('outros').onclick = e => { const bt=e.target.closest('button[data-copy]'); if(bt && !bt.disabled) copy(bt.dataset.copy, bt); };
+  render.cur = { nome:nomeFinal, cat:catGer, erros };
+}
+
+// ---------- lista ----------
+let lista = [];
+function saveLista(){ try{ localStorage.setItem('gerador-lista', JSON.stringify(lista)); }catch(e){} }
+function addLista(){ const r=render.cur; if(!r || r.erros.length) return; if(!lista.some(x=>x.nome===r.nome)) lista.push({nome:r.nome, cat:r.cat}); saveLista(); renderLista(); }
+function renderLista(){
+  $('cntLista').textContent = lista.length + (lista.length===1?' nome':' nomes');
+  $('lista').innerHTML = lista.length ? `<table><thead><tr><th>Nome</th><th>Categoria</th><th></th><th></th></tr></thead><tbody>`+lista.map((x,i)=>`<tr><td class="n">${x.nome}</td><td><span class="badge" style="background:var(--navy)">${x.cat}</span></td><td><button class="btn" data-i="${i}" data-a="c">Copiar</button></td><td><button class="x" data-i="${i}" data-a="x" title="Remover">✕</button></td></tr>`).join('')+'</tbody></table>' : '<div class="empty">Monte um nome e clique em "Adicionar à lista" para juntar vários (por exemplo, todas as etapas de uma campanha) e copiar de uma vez.</div>';
+  $('lista').onclick = e => { const b=e.target.closest('button[data-i]'); if(!b) return; const i=+b.dataset.i; if(b.dataset.a==='x'){ lista.splice(i,1); saveLista(); renderLista(); } else copy(lista[i].nome, b); };
+}
+function copy(txt, btn){
+  const done = ()=>{ const o=btn.textContent; btn.textContent='Copiado ✓'; setTimeout(()=>btn.textContent=o,1200); };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,()=>fallback()); } else fallback();
+  function fallback(){ const t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} t.remove(); done(); }
+}
+init();
+</script></body></html>
