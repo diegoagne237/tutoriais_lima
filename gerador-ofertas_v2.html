@@ -567,7 +567,7 @@ function montarTemplate(uf) {
   let html = MODO === 'ofertao' ? SHELL_OFERTAO : SHELL_OFERTAS;
   const tipos = {
     normal: { sku: '@sku_produto',    card: gsCardMobile, max: 10 },
-    app:    { sku: '@sku_produtoapp', card: gsCardApp,    max: 4 },
+    app:    { sku: '@sku_produtoapp', card: gsCardApp,    max: MAX_APP },
     of:     { sku: '@sku_produtoof',  card: gsCardOf,     max: MAX_OFERTAO }
   };
   const n = { normal: 0, app: 0, of: 0 };
@@ -848,8 +848,9 @@ function parsearTabelaUF(rows) {
     // Só UMA coluna de preço (modelo "Super Fim de Mês": Preço + Obs em texto livre)
     // → interpreta o texto, igual à planilha por blocos.
     const precoUnico = m.app < 0 && m.cartao < 0;
-    const todos = precoUnico ? '' : normPreco(cel(r, m.todos));
-    const app = precoUnico ? '' : normPreco(cel(r, m.app));
+    const pAppLoja = lerPrecoApp(cel(r, m.todos));
+    const todos = precoUnico || pAppLoja ? '' : normPreco(cel(r, m.todos));
+    const app = precoUnico ? '' : (pAppLoja ? pAppLoja.preco : ((lerPrecoApp(cel(r, m.app)) || {}).preco || normPreco(cel(r, m.app))));
     const cartao = precoUnico ? '' : normPreco(cel(r, m.cartao));
     const deVal = normPreco(cel(r, m.de));
 
@@ -916,6 +917,14 @@ function limparObsInterna(obs) {
 //  • APP:       "7,89 - APP" (Obs. "FUNDO | R$ 8,49 | ..." → 8,49 vira o "de")
 //  • DE/POR:    "DE R$ 33,90 | POR R$ 26,90"
 //  • Normal:    6.45 / "R$ 6,45"
+// "PREÇO APP 21,29", "APP 8,39 -" → { preco, resto }. null = não é preço de app.
+function lerPrecoApp(raw) {
+  const m = String(raw ?? '').replace(/\u00a0/g, ' ').trim()
+    .match(/^(?:pre[cç]o\s*)?(?:no\s*)?app\b(?:\s*meu\s*atacad[aã]o)?\s*[:\-]?\s*(?:R\$)?\s*(\d[\d.,]*)(.*)$/i);
+  if (!m) return null;
+  return { preco: normPreco(m[1]), resto: m[2].replace(/^[\s\-|.,]+|[\s\-|]+$/g, '') };
+}
+
 function interpretarPrecoTexto(precoRaw, obsRaw) {
   const preco = typeof precoRaw === 'number' ? normPreco(precoRaw) : String(precoRaw ?? '').replace(/ /g, ' ').trim();
   const obs = String(obsRaw ?? '').replace(/ /g, ' ').trim();
@@ -931,6 +940,9 @@ function interpretarPrecoTexto(precoRaw, obsRaw) {
       isApp: false, isOfertao: true
     };
   }
+
+  const pApp = lerPrecoApp(preco);
+  if (pApp) return { preco: pApp.preco, precoNormal: '', precoApp: pApp.preco, precoDe: '', obs: [pApp.resto, obsLimpa].filter(Boolean).join(' - '), isApp: true, isOfertao: false };
 
   const mApp = preco.match(/^(?:R\$\s*)?([\d.,]+)\s*-?\s*(?:no\s*)?app\b(?:\s*meu\s*atacad[aã]o)?\s*$/i);
   if (mApp) {
@@ -1004,7 +1016,8 @@ function parsearPlanilha(rows) {
         continue;
       }
 
-      const isApp = /APP Meu Atacad[aã]o/i.test(precoRaw);
+      const pApp = lerPrecoApp(precoRaw);
+      const isApp = !!pApp || /APP Meu Atacad[aã]o/i.test(precoRaw);
 
       // Detecta formato "DE R$ X,XX POR R$ Y,YY" — aceita qualquer separador entre
       // os dois valores (espaço, "|", "-", etc.), ex: "DE R$ 8,59 | POR R$ 7,39"
@@ -1012,7 +1025,9 @@ function parsearPlanilha(rows) {
 
       let precoNormal = '', precoApp = '', precoDe = '';
 
-      if (dePorMatch) {
+      if (pApp) {
+        precoApp = pApp.preco;
+      } else if (dePorMatch) {
         // Formato DE/POR
         const pDe  = parseFloat(dePorMatch[1].replace(',','.'));
         const pPor = parseFloat(dePorMatch[2].replace(',','.'));
@@ -1041,7 +1056,7 @@ function parsearPlanilha(rows) {
         preco: precoNormal || precoApp,
         precoNormal, precoApp, precoDe,
         embalagemManual: '',
-        obs,
+        obs: [pApp && pApp.resto, obs].filter(Boolean).join(' - '),
         isApp, isOfertao: false,
         linkManual: '', imagemManual: '',
         nomeOverridden: false, embalagemOverridden: false,
@@ -1059,6 +1074,7 @@ function parsearPlanilha(rows) {
 // 3ª categoria, ao lado de Normal e APP, com slots próprios no AMP
 // (@sku_produtoofN) e card próprio no atacadao-template.js.
 const MAX_OFERTAO = 10;
+const MAX_APP = 10;
 const ORDEM_CATEGORIA = { app: 0, of: 1, normal: 2 };
 
 function catProd(p) { return p.isOfertao ? 'of' : (p.isApp ? 'app' : 'normal'); }
@@ -1323,7 +1339,7 @@ function calcValoresAutoProduto(p) {
 
 function construirBlocoProdutos(d) {
   const prodsNormais = d.produtos.filter(p => catProd(p) === 'normal').slice(0, 10);
-  const prodsApp    = d.produtos.filter(p => catProd(p) === 'app').slice(0, 4);
+  const prodsApp    = d.produtos.filter(p => catProd(p) === 'app').slice(0, MAX_APP);
   const prodsOf     = d.produtos.filter(p => catProd(p) === 'of').slice(0, MAX_OFERTAO);
 
   let s = `/* ======================================================\n   PRODUTOS NORMAIS\n====================================================== */\n\n`;
@@ -1348,15 +1364,14 @@ function construirBlocoProdutos(d) {
   }
 
   s += `/* ======================================================\n   PRODUTOS APP MEU ATACADÃO\n====================================================== */\n\n`;
-  for (let i = 1; i <= 4; i++) {
+  for (let i = 1; i <= MAX_APP; i++) {
     const p = prodsApp[i-1];
     s += `/* PROD APP ${i} */\n`;
     if (p && !p.oculto) {
       const temMultiSkuApp = p.skus_extras && p.skus_extras.length > 0;
       const todosSkusApp = temMultiSkuApp ? [p.sku, ...p.skus_extras].join('_') : p.sku;
 
-      let imgAppVal = temMultiSkuApp ? ('⚠ Buscar link da imagem sku_' + todosSkusApp) : '';
-      if (p.imagemManual) imgAppVal = p.imagemManual;
+      const imgAppVal = calcValoresAutoProduto(p).imgVal;
 
       s += `SET @sku_produtoapp${i} = "${p.sku}"\n`;
       const deApp = normPreco(p.precoNormal) === normPreco(p.precoApp || p.preco) ? '' : (p.precoNormal || '');
@@ -1493,9 +1508,10 @@ function gerarAMP(uf, d, base, data, link, de, header, footer, legal, imgTopo, c
   for (let i = 1; i <= 10; i++) s += `IF NOT EMPTY(@sku_produto${i}) THEN SET @total_ofertas = Add(@total_ofertas,1) ENDIF\n`;
   for (let i = 1; i <= MAX_OFERTAO; i++) s += `IF NOT EMPTY(@sku_produtoof${i}) THEN SET @total_ofertas = Add(@total_ofertas,1) ENDIF\n`;
   s += `SET @total_app = 0\n`;
-  for (let i = 1; i <= 4; i++) s += `IF NOT EMPTY(@sku_produtoapp${i}) THEN SET @total_app = Add(@total_app,1) ENDIF\n`;
+  for (let i = 1; i <= MAX_APP; i++) s += `IF NOT EMPTY(@sku_produtoapp${i}) THEN SET @total_app = Add(@total_app,1) ENDIF\n`;
 
   // ── Textos dinâmicos ──
+  s += `SET @total_ofertas = Add(@total_ofertas,@total_app)\n`;
   s += `\nIF @total_ofertas == 1 THEN\n`;
   s += `  SET @texto_header = "${header.s}"\n`;
   s += `  SET @texto_footer = "${footer.s}"\n`;
@@ -1532,7 +1548,7 @@ function gerarAMP(uf, d, base, data, link, de, header, footer, legal, imgTopo, c
   }
 
   // ── Lookup catálogo — produtos APP ──
-  for (let i = 1; i <= 4; i++) {
+  for (let i = 1; i <= MAX_APP; i++) {
     s += `SET @SkuApp = Trim(@sku_produtoapp${i})\n`;
     s += `SET @RowsApp${i} = LookupRows("${de}","codigo_sku",@SkuApp)\n`;
     s += `SET @RowCountApp${i} = RowCount(@RowsApp${i})\n`;
@@ -1568,9 +1584,10 @@ function calcularAlertasEstado(d) {
     .forEach(p => alertas.push(`SKU ${p.sku}: não encontrado no catálogo MC (nome, embalagem e imagem ficam vazios)`));
   const qtdNormais = d.produtos.filter(p => !p.oculto && catProd(p) === 'normal').length;
   if (qtdNormais > 10) alertas.push(`${qtdNormais} produtos normais: só os 10 primeiros entram no e-mail`);
-  const todos = d.produtos.slice(0, 10);
-  const normais = todos.filter(p => catProd(p) === 'normal').slice(0, 10);
-  const app = todos.filter(p => catProd(p) === 'app').slice(0, 4);
+  const normais = d.produtos.filter(p => catProd(p) === 'normal').slice(0, 10);
+  const app = d.produtos.filter(p => catProd(p) === 'app').slice(0, MAX_APP);
+  const qtdApp = d.produtos.filter(p => catProd(p) === 'app').length;
+  if (qtdApp > MAX_APP) alertas.push(`${qtdApp} produtos do App: só os ${MAX_APP} primeiros entram no e-mail`);
 
   d.produtos.filter(p => catProd(p) === 'of' && !p.oculto).slice(0, MAX_OFERTAO).forEach((p, idx) => {
     const faltando = [!p.precoTodos && '1.Todos', !p.precoAppOf && '2.App', !p.precoAppCartao && '3.App+Cartão'].filter(Boolean);
@@ -2259,7 +2276,7 @@ function definirTipoProduto(uf, idx, novoTipo) {
   const p = produtos[idx];
   const atual = catProd(p);
   if (novoTipo === atual) return;
-  const limites = { app: 4, of: MAX_OFERTAO, normal: 10 };
+  const limites = { app: MAX_APP, of: MAX_OFERTAO, normal: 10 };
   const nomes = { app: 'do App', of: 'OFERTÃÃÃO', normal: 'normais' };
   const qtd = produtos.filter(x => catProd(x) === novoTipo).length;
   if (qtd >= limites[novoTipo]) {
@@ -4429,7 +4446,8 @@ function gsParsearDia(rows, dataAlvo) {
 
     const iDeUsa = iData + offDe;
     const iPorUsa = iData + offPor;
-    const por = normPreco(c[iPorUsa]);
+    const pApp = lerPrecoApp(c[iPorUsa]);
+    const por = pApp ? pApp.preco : normPreco(c[iPorUsa]);
     let de = normPreco(c[iDeUsa]);
     if (!por) { avisos.push(`SKU ${skus[0]} (linha ${linhaN}): sem Preço POR, ignorei.`); return; }
     if (de && parseFloat(de.replace(',', '.')) <= parseFloat(por.replace(',', '.'))) {
@@ -4451,9 +4469,9 @@ function gsParsearDia(rows, dataAlvo) {
       embalagemManual: '', linkManual: '', imagemManual: '',
       nomeOverridden: false, embalagemOverridden: false,
       oculto: false,
-      preco: por, precoNormal: por, precoApp: '',
-      precoDe: de ? `De R$ ${de} por` : '',
-      obs: '', isApp: false, isOfertao: false,
+      preco: por, precoNormal: pApp ? de : por, precoApp: pApp ? por : '',
+      precoDe: de && !pApp ? `De R$ ${de} por` : '',
+      obs: '', isApp: !!pApp, isOfertao: false,
       origem: 'sheets'
     });
   });
