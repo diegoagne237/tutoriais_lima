@@ -1310,8 +1310,8 @@ function slotNumFor(uf, idx) {
 // Mesma regra pros produtos normais e pros do OFERTÃÃÃO.
 function calcValoresAutoProduto(p) {
   const temMultiSku = p.skus_extras && p.skus_extras.length > 0;
-  const isBebida = /cerveja|whisky|whiskey|vodka|vinho|gin|rum|dose|destilado|drinks/i.test(p.nome);
-  const imgBebida = (isBebida && !temMultiSku) ? (imagensBebidas[p.sku] || null) : null;
+  const isBebida = /(?<![a-zà-ú])(cervejas?|whisky|whiskey|vodka|vinhos?|gin|rum|doses?|destilados?|drinks?)(?![a-zà-ú])/i.test(p.nome);
+  const imgBebida = (isBebida && !temMultiSku) ? (imagensBebidas[p.sku] || imagensBebidas[String(p.sku).replace(/^0+/, '')] || null) : null;
 
   let nomeVal = '', embVal = '', linkVal = '', imgVal = '';
 
@@ -1593,17 +1593,17 @@ function calcularAlertasEstado(d) {
     const faltando = [!p.precoTodos && '1.Todos', !p.precoAppOf && '2.App', !p.precoAppCartao && '3.App+Cartão'].filter(Boolean);
     if (faltando.length) alertas.push(`OFERTÃÃÃO ${idx+1}: falta preço ${faltando.join(', ')}`);
     const temMulti = p.skus_extras && p.skus_extras.length > 0;
-    const isBebida = /cerveja|whisky|whiskey|vodka|vinho|gin|rum|dose|destilado|drinks/i.test(p.nome);
+    const isBebida = /(?<![a-zà-ú])(cervejas?|whisky|whiskey|vodka|vinhos?|gin|rum|doses?|destilados?|drinks?)(?![a-zà-ú])/i.test(p.nome);
     if (temMulti && !p.imagemManual) {
       const chave = [p.sku, ...p.skus_extras].map(Number).sort((a,b)=>a-b);
       if (!imagensMontagem[chave.join('_') + '|' + chave.length]) alertas.push(`OFERTÃÃÃO ${idx+1}: +${p.skus_extras.length} SKU — criar montagem sku_${chave.join('_')}`);
-    } else if (isBebida && !imagensBebidas[p.sku] && !p.imagemManual) alertas.push(`OFERTÃÃÃO ${idx+1}: bebida — imagem manual necessária`);
+    } else if (isBebida && !(imagensBebidas[p.sku] || imagensBebidas[String(p.sku).replace(/^0+/, '')]) && !p.imagemManual) alertas.push(`OFERTÃÃÃO ${idx+1}: bebida — imagem manual necessária`);
   });
   if (d.produtos.filter(p => catProd(p) === 'of').length > MAX_OFERTAO) alertas.push(`Mais de ${MAX_OFERTAO} produtos OFERTÃÃÃO — só os ${MAX_OFERTAO} primeiros entram no e-mail`);
 
   normais.forEach((p, idx) => {
     const temMulti = p.skus_extras && p.skus_extras.length > 0;
-    const isBebida = /cerveja|whisky|whiskey|vodka|vinho|gin|rum|dose|destilado|drinks/i.test(p.nome);
+    const isBebida = /(?<![a-zà-ú])(cervejas?|whisky|whiskey|vodka|vinhos?|gin|rum|doses?|destilados?|drinks?)(?![a-zà-ú])/i.test(p.nome);
     if (temMulti) {
       const todosSkusOrd = [p.sku, ...p.skus_extras].map(Number).sort((a,b)=>a-b);
       const chaveMontagem = todosSkusOrd.join('_');
@@ -1612,7 +1612,7 @@ function calcularAlertasEstado(d) {
         alertas.push(`Prod ${idx+1}: +${p.skus_extras.length} SKU — criar montagem sku_${chaveMontagem}`);
       }
     }
-    else if (isBebida && !imagensBebidas[p.sku]) alertas.push(`Prod ${idx+1}: bebida — imagem manual necessária`);
+    else if (isBebida && !(imagensBebidas[p.sku] || imagensBebidas[String(p.sku).replace(/^0+/, '')])) alertas.push(`Prod ${idx+1}: bebida — imagem manual necessária`);
   });
 
   app.forEach((p, idx) => {
@@ -4743,7 +4743,7 @@ function gsBadgeCatalogo(p) {
 // ── Bebida sem imagem: alerta no item (coluna "Preço no site") ───────────────
 // Mesma regra de bebida que o AMP usa (calcValoresAutoProduto). A pasta de imagens de bebidas
 // (ID 426951) é carregada na hora da verificação de preços, se ainda não tiver sido.
-const REGEX_BEBIDA = /cerveja|whisky|whiskey|vodka|vinho|gin|rum|dose|destilado|drinks/i;
+const REGEX_BEBIDA = /(?<![a-zà-ú])(cervejas?|whisky|whiskey|vodka|vinhos?|gin|rum|doses?|destilados?|drinks?)(?![a-zà-ú])/i;
 let imgBebidasPromise = null;
 
 function ehBebidaSemImagem(p) {
@@ -4752,7 +4752,7 @@ function ehBebidaSemImagem(p) {
   if (p.imagemManual && !String(p.imagemManual).startsWith('⚠')) return false;
   if (p.skus_extras && p.skus_extras.length) return false;       // multi-SKU usa imagem de montagem
   if (!REGEX_BEBIDA.test(p.nome || '')) return false;
-  return !imagensBebidas[p.sku];
+  return !(imagensBebidas[p.sku] || imagensBebidas[String(p.sku).replace(/^0+/, '')]);
 }
 
 function gsAlertaImagemHtml(p) {
@@ -5236,7 +5236,7 @@ async function apProduto(uf, idx, p, aid) {
   let cat = null;
   if (mcToken) { try { cat = await buscarCatalogoMC(p.sku); } catch (e) { addLog('mcLog', 'Catálogo SKU ' + p.sku + ': ' + e.message, 'err'); } }
   // aviso "⚠ ..." no lugar da URL = o e-mail sairia sem imagem, então o preview também mostra sem
-  const img = String(auto.imgVal).startsWith('⚠') ? '' : [auto.imgVal, cat && cat.imagem].find(u => /^https:\/\//.test(u || '')) || '';
+  const img = String(auto.imgVal).startsWith('⚠') ? '' : [auto.imgVal, cat && cat.imagem].map(u => String(u || '').replace(/^(http:)?\/\//i, 'https://')).find(u => u.startsWith('https://')) || '';
   const emb = auto.embVal || (cat && cat.embalagem) || p.embalagem || '';
   const off = estadosData[uf].tipo === 'off';
   const base = {
