@@ -3625,6 +3625,12 @@ async function verificarPrecoProduto(uf, idx) {
   gsAtualizarAlertaImagem(uf, idx);
   if (ehBebidaSemImagem(p)) addLog('mcLog', `⚠ SKU ${p.sku} (${p.nome}): bebida sem imagem na pasta 426951.`, 'err');
 
+  if (estadosData[uf].tipo === 'off') {
+    if (precoChecks[uf]) delete precoChecks[uf][idx];
+    if (cell) cell.innerHTML = '<span style="color:#888;font-size:10px;">OFF · sem verificação</span>';
+    return;
+  }
+
   if (!seller) {
     if (cell) cell.innerHTML = '<span style="color:#aaa;font-size:10px;" title="Cadastre o seller desse estado no código">— sem loja mapeada</span>';
     return;
@@ -5213,17 +5219,31 @@ function apDivergencia(uf, idx, p) {
   };
 }
 
+// situação do link/preço no site (só praças ON)
+function apSite(uf, idx) {
+  const res = (precoChecks[uf] && precoChecks[uf][idx]) || [];
+  if (!res.length) return { status: 'nao', links: [] };
+  const links = res.filter(r => r.link).map(r => ({ sku: r.sku, url: r.link }));
+  const erros = res.filter(r => r.status === 'erro');
+  if (erros.length) return { status: 'erro', links, msg: erros.map(r => (res.length > 1 ? 'SKU ' + r.sku + ': ' : '') + (r.msg || 'erro')).join(' | ') };
+  if (res.some(r => r.status === 'divergente')) return { status: 'divergente', links };
+  return { status: 'ok', links, preco: res[0].precoSite.toFixed(2).replace('.', ',') };
+}
+
 async function apProduto(uf, idx, p, aid) {
   const tipo = catProd(p);
   const auto = calcValoresAutoProduto(p);
   let cat = null;
   if (mcToken) { try { cat = await buscarCatalogoMC(p.sku); } catch (e) { addLog('mcLog', 'Catálogo SKU ' + p.sku + ': ' + e.message, 'err'); } }
-  const img = [auto.imgVal, cat && cat.imagem].find(u => /^https:\/\//.test(u || '')) || '';
+  // aviso "⚠ ..." no lugar da URL = o e-mail sairia sem imagem, então o preview também mostra sem
+  const img = String(auto.imgVal).startsWith('⚠') ? '' : [auto.imgVal, cat && cat.imagem].find(u => /^https:\/\//.test(u || '')) || '';
   const emb = auto.embVal || (cat && cat.embalagem) || p.embalagem || '';
+  const off = estadosData[uf].tipo === 'off';
   const base = {
+    site: off ? null : apSite(uf, idx),
     id: aid, sku: p.sku + ((p.skus_extras || []).length ? ' + ' + p.skus_extras.join(', ') : ''), tipo, img,
     nome: auto.nomeVal || (cat && cat.nome) || p.nome, emb: emb === '-' ? '' : emb,
-    div: apDivergencia(uf, idx, p)
+    div: off ? null : apDivergencia(uf, idx, p)
   };
   if (tipo === 'of') return { ...base, preco: p.precoTodos || '', precoApp: p.precoAppOf || '', precoCartao: p.precoAppCartao || '' };
   if (tipo === 'app') {
@@ -5244,10 +5264,10 @@ async function enviarParaAprovacao() {
   let semValidar = 0;
   ufs.forEach(uf => estadosData[uf].produtos.forEach((p, i) => {
     const r = precoChecks[uf] && precoChecks[uf][i];
-    if (!p.oculto && (!r || r.some(x => x.status === 'erro'))) semValidar++;
+    if (estadosData[uf].tipo !== 'off' && !p.oculto && !r) semValidar++;
   }));
   const avisos = [];
-  if (semValidar) avisos.push(`${semValidar} produto(s) sem validação de preço concluída (não vão aparecer como divergentes).`);
+  if (semValidar) avisos.push(`${semValidar} produto(s) de praças ON sem verificação de preço (vão aparecer como "não verificado").`);
   if (!mcToken) avisos.push('MC não conectado: o preview vai sem as imagens do catálogo.');
   if (!document.getElementById('cfg_data').value.trim()) avisos.push('"Data válida" está vazia.');
   if (avisos.length && !confirm(avisos.join('\n') + '\n\nEnviar mesmo assim?')) return;
@@ -5268,6 +5288,7 @@ async function enviarParaAprovacao() {
     const um = produtos.length === 1;
     const rodape = document.getElementById(um ? 'txt_footer_s' : 'txt_footer_p').value.trim() || cfgModo()[um ? 'footerS' : 'footerP'];
     dados.estados[uf] = {
+      off: estadosData[uf].tipo === 'off',
       produtos,
       assunto: document.getElementById('cfg_assunto').value.trim(),
       preheader: document.getElementById('cfg_preheader').value.trim(),
@@ -5284,8 +5305,17 @@ async function enviarParaAprovacao() {
     aprovacaoId = j.id;
     document.getElementById('ap_link').value = j.link;
     apStatus('Link criado. Copie e envie para a cliente. Salve a sessão para buscar o retorno depois.', 'var(--ok)');
-    document.getElementById('ap_retorno').innerHTML = '';
+    document.getElementById('ap_retorno').innerHTML = apSemImagem(dados);
   } catch (e) { apStatus('Falha ao enviar: ' + e.message, '#dc2626'); }
+}
+
+// lista dos produtos sem imagem, pra trocar manualmente (ignora os que a cliente mandou remover)
+function apSemImagem(dados, decisoes) {
+  const li = [];
+  Object.entries(dados.estados).forEach(([uf, e]) => e.produtos.forEach(p => {
+    if (!p.img && !(decisoes && decisoes[p.id] && decisoes[p.id].acao === 'remover')) li.push(`<li>${uf} · ${escapeHtml(String(p.sku))} ${escapeHtml(String(p.nome || ''))}</li>`);
+  }));
+  return li.length ? `<p style="margin:8px 0 0;color:#dc2626;"><b>Sem imagem, trocar manualmente (${li.length}):</b></p><ul style="padding-left:16px;margin:4px 0;">${li.join('')}</ul>` : '';
 }
 
 function copiarLinkAprovacao() {
@@ -5313,10 +5343,14 @@ async function buscarRetorno() {
     const rot = { remover: 'Remover', loja: 'Usar preço da loja', manter: 'Manter' };
     const linhas = apProdutos().map(({ uf, p }) => {
       const d = aprovacaoRetorno.decisoes[p.aid];
-      if (!d || (d.acao === 'manter' && !d.obs && !(p.aid in aprovacaoRetorno.divergencias))) return '';
+      if (!d || (d.acao === 'manter' && !d.obs && !(p.aid in aprovacaoRetorno.divergencias))) return '';   // só o que pede atenção
       return `<li>${uf} · ${escapeHtml(String(p.sku))} ${escapeHtml(String(p.nome || ''))}: <b>${rot[d.acao]}</b>${d.acao === 'loja' ? ' (R$ ' + escapeHtml(aprovacaoRetorno.divergencias[p.aid]) + ')' : ''}${d.obs ? ' · ' + escapeHtml(d.obs) : ''}</li>`;
     }).join('');
+    const ajustadas = [], ok = [];
+    Object.entries(j.dados.estados).forEach(([u, e]) => (e.produtos.some(p => { const d = j.retorno.decisoes[p.id]; return d && (d.acao !== 'manter' || d.obs); }) ? ajustadas : ok).push(u));
     document.getElementById('ap_retorno').innerHTML =
+      `<p style="margin:8px 0 0;"><b style="color:#9a5b00;">Ajuste solicitado:</b> ${escapeHtml(ajustadas.join(', ') || 'nenhuma')}<br><b style="color:var(--ok);">OK:</b> ${escapeHtml(ok.join(', ') || 'nenhuma')}</p>` +
+      apSemImagem(j.dados, j.retorno.decisoes) +
       `<ul style="padding-left:16px;margin:8px 0;">${linhas || '<li>Tudo aprovado sem alterações.</li>'}</ul>` +
       (j.retorno.geral ? `<p><b>Obs. geral:</b> ${escapeHtml(j.retorno.geral)}</p>` : '') +
       `<button class="btn-sm" style="background:var(--ok);color:#fff;width:100%;padding:9px;" onclick="aplicarRetorno()">✓ Aplicar retorno nos produtos</button>`;
