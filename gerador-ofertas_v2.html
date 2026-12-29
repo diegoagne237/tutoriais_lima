@@ -563,6 +563,14 @@ function gsCardOf(i) {
 
 const GS_HEAD_ESCURO = `<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style type="text/css">:root{color-scheme:light only;supported-color-schemes:light only;}@media (prefers-color-scheme:dark){.gs-w{background-color:#ffffff !important;background-image:linear-gradient(#ffffff,#ffffff) !important;}.gs-app{background-color:#FFF1E6 !important;background-image:linear-gradient(#FFF1E6,#FFF1E6) !important;}}</style>`;
 
+// oferta OFF não está no site: tira o botão e deixa a imagem sem link
+function gsSemLink(card) {
+  return card
+    .replace(/<tr><td class="(gs-w|gs-app)"[^>]*><a href="[^"]*" style="text-decoration:none;display:block;"><span style="display:block;[\s\S]*?<\/a><\/td><\/tr>/g,
+      (m, cls) => cls === 'gs-w' ? gsTd('padding:0 0 20px;font-size:0;line-height:0;', '&nbsp;') : '')
+    .replace(/<a href="[^"]*"[^>]*>([\s\S]*?)<\/a>/g, '$1');
+}
+
 function montarTemplate(uf) {
   let html = MODO === 'ofertao' ? SHELL_OFERTAO : SHELL_OFERTAS;
   const tipos = {
@@ -571,9 +579,11 @@ function montarTemplate(uf) {
     of:     { sku: '@sku_produtoof',  card: gsCardOf,     max: MAX_OFERTAO }
   };
   const n = { normal: 0, app: 0, of: 0 };
+  const off = !!estadosData[uf] && estadosData[uf].tipo === 'off';
+  if (off) html = html.replace(/<a href="%%=RedirectTo\(@link_cta\)=%%"[^>]*>\s*<span[^>]*>ATIVAR TODAS AS OFERTAS<\/span>\s*<\/a>\s*<br>/, '');
   const cards = ((estadosData[uf] && estadosData[uf].produtos) || []).map(p => {
     const cat = catProd(p), t = tipos[cat], i = ++n[cat];
-    return i > t.max ? '' : `%%[ IF NOT EMPTY(${t.sku}${i}) THEN ]%%\n${t.card(i)}\n%%[ ENDIF ]%%\n`;
+    return i > t.max ? '' : `%%[ IF NOT EMPTY(${t.sku}${i}) THEN ]%%\n${off ? gsSemLink(t.card(i)) : t.card(i)}\n%%[ ENDIF ]%%\n`;
   }).join('');
   html = html.split('<!--CARDS-->').join(
     '<!--[if mso]><table role="presentation" width="420" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->\n' +
