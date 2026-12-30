@@ -5363,7 +5363,7 @@ async function buscarRetorno() {
     const rot = { remover: 'Remover', loja: 'Usar preço da loja', manter: 'Manter' };
     const linhas = apProdutos().map(({ uf, p }) => {
       const d = aprovacaoRetorno.decisoes[p.aid];
-      if (!d || (d.acao === 'manter' && !d.obs && !(p.aid in aprovacaoRetorno.divergencias))) return '';   // só o que pede atenção
+      if (!d || (d.acao === 'manter' && !d.obs)) return '';   // Manter fica como está: só lista ajustes e observações
       return `<li>${uf} · ${escapeHtml(String(p.sku))} ${escapeHtml(String(p.nome || ''))}: <b>${rot[d.acao]}</b>${d.acao === 'loja' ? ' (R$ ' + escapeHtml(aprovacaoRetorno.divergencias[p.aid]) + ')' : ''}${d.obs ? ' · ' + escapeHtml(d.obs) : ''}</li>`;
     }).join('');
     const ajustadas = [], ok = [];
